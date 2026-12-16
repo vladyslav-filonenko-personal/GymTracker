@@ -18,4 +18,11 @@ buildscript {
     }
 }
 
+subprojects {
+    // Override newArchEnabled for op-sqlite to prevent the buggy codegen link
+    if (project.name == 'op-engineering_op-sqlite') {
+        project.ext.set("newArchEnabled", "false")
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"

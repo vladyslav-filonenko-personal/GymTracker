@@ -8,3 +8,5 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+-keep class com.op.sqlite.** { *; }
+-keepclassmembers class com.op.sqlite.** { *; }

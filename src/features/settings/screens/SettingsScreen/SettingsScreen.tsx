@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { Pressable, Text, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
@@ -8,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from 'src/shared/theme';
 
+import { Header } from '../../../../shared/components/Header';
 import { useStyles } from './styles';
 
 export const SettingsScreen = () => {
@@ -32,16 +31,18 @@ export const SettingsScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t('settings.title')}</Text>
+      <Header title={t('settings.title')} />
 
-      <Text style={styles.sectionHeader}>{t('settings.preferences')}</Text>
+      <View style={styles.content}>
+        <Text style={styles.sectionHeader}>{t('settings.preferences')}</Text>
 
-      <View style={styles.row}>
-        <Text style={styles.rowLabel}>{t('settings.darkMode')}</Text>
+        <View style={styles.row}>
+          <Text style={styles.rowLabel}>{t('settings.darkMode')}</Text>
 
-        <Pressable testID="theme-toggle" onPress={handleToggle} style={styles.toggle}>
-          <Animated.View style={[styles.toggleThumb, thumbAnimatedStyle]} />
-        </Pressable>
+          <Pressable testID="theme-toggle" onPress={handleToggle} style={styles.toggle}>
+            <Animated.View style={[styles.toggleThumb, thumbAnimatedStyle]} />
+          </Pressable>
+        </View>
       </View>
     </View>
   );

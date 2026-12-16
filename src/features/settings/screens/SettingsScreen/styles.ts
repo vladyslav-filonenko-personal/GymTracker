@@ -6,7 +6,10 @@ export const useStyles = createStyles(
       flex: 1,
       backgroundColor: colors.background.primary,
       paddingHorizontal: spacing.lg,
-      paddingTop: spacing.lg + topInset,
+      paddingTop: 60 + topInset,
+    },
+    content: {
+      flex: 1,
     },
     title: {
       ...typography.heading.xl,

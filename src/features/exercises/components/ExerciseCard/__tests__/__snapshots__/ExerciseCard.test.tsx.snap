@@ -18,6 +18,17 @@ exports[`ExerciseCard should match snapshot 1`] = `
   <View
     style={
       {
+        "backgroundColor": "#161618",
+        "borderColor": "#C8FF00",
+        "borderRadius": 12,
+        "borderWidth": 1,
+        "padding": 4,
+      }
+    }
+  />
+  <View
+    style={
+      {
         "flex": 1,
         "marginLeft": 12,
       }
@@ -37,17 +48,6 @@ exports[`ExerciseCard should match snapshot 1`] = `
     <Text
       style={
         {
-          "color": "#888896",
-          "fontSize": 14,
-          "fontWeight": "400",
-        }
-      }
-    >
-      CHEST, ARMS
-    </Text>
-    <Text
-      style={
-        {
           "color": "#555560",
           "fontSize": 12,
           "fontWeight": "400",
@@ -55,6 +55,17 @@ exports[`ExerciseCard should match snapshot 1`] = `
       }
     >
       Barbell
+    </Text>
+    <Text
+      style={
+        {
+          "color": "#888896",
+          "fontSize": 14,
+          "fontWeight": "400",
+        }
+      }
+    >
+      CHEST, ARMS
     </Text>
   </View>
 </View>

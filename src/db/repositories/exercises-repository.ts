@@ -1,7 +1,7 @@
 import { desc, eq } from 'drizzle-orm';
 
 import { db } from '../index';
-import { exercises } from '../schema';
+import { exerciseMuscles, exercises } from '../schema';
 import type { Exercise, NewExercise } from '../schema';
 
 export const exercisesRepository = {
@@ -21,6 +21,17 @@ export const exercisesRepository = {
       .values(data)
       .returning()
       .then(r => r[0]),
+
+  createWithMuscles: (data: NewExercise, muscleIds: number[]): Promise<Exercise> =>
+    db.transaction(async tx => {
+      const exercise = (await tx.insert(exercises).values(data).returning())[0];
+
+      for (const muscleId of [...new Set(muscleIds)]) {
+        await tx.insert(exerciseMuscles).values({ exerciseId: exercise.id, muscleId });
+      }
+
+      return exercise;
+    }),
 
   update: (id: number, data: Partial<NewExercise>): Promise<Exercise> =>
     db

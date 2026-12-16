@@ -27,14 +27,16 @@ export const ExerciseCard = ({ name, muscles, equipment }: ExerciseCardProps) =>
 
   return (
     <View style={styles.container}>
-      <DumbbellIcon width={40} height={40} fill={colors.accent.primary} />
+      <View style={styles.iconContainer}>
+        <DumbbellIcon width={24} height={24} color={colors.accent.primary} />
+      </View>
 
       <View style={styles.textBlock}>
         <Text style={styles.name}>{name}</Text>
 
-        {musclesLabel ? <Text style={styles.muscles}>{musclesLabel}</Text> : null}
+        {equipment && <Text style={styles.caption}>{equipment}</Text>}
 
-        <Text style={styles.caption}>{equipment}</Text>
+        {musclesLabel ? <Text style={styles.muscles}>{musclesLabel}</Text> : null}
       </View>
     </View>
   );

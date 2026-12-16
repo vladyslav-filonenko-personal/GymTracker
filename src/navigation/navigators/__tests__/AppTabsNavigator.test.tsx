@@ -1,14 +1,9 @@
-import type { ReactNode } from 'react';
-
 import { render } from '@testing-library/react-native';
 
 import { AppTabsNavigator } from '../AppTabsNavigator';
 
-jest.mock('@react-navigation/bottom-tabs', () => ({
-  createBottomTabNavigator: () => ({
-    Navigator: ({ children }: { children: ReactNode }) => children,
-    Screen: () => null,
-  }),
+jest.mock('@react-navigation/bottom-tabs/unstable', () => ({
+  createNativeBottomTabNavigator: () => () => null,
 }));
 
 jest.mock('../WorkoutNavigator', () => ({

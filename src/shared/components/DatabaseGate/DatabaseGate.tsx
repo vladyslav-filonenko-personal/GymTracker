@@ -1,25 +1,32 @@
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 
 import { ActivityIndicator, View } from 'react-native';
 
 import { useMigrations } from 'drizzle-orm/op-sqlite/migrator';
 
-import { db, migrations, seedDatabase } from 'src/db';
+import { db, initializeDatabase, migrations } from 'src/db';
 
 import { useStyles } from './styles';
 
-interface DbProviderProps {
+interface DatabaseGateProps {
   children: ReactNode;
 }
 
-export const DbProvider = ({ children }: DbProviderProps) => {
+export const DatabaseGate = ({ children }: DatabaseGateProps) => {
   const { styles, colors } = useStyles();
   const { success, error } = useMigrations(db, migrations);
+
+  useEffect(() => {
+    if (success) {
+      void initializeDatabase();
+    }
+  }, [success]);
 
   if (error) {
     if (__DEV__) {
       // eslint-disable-next-line no-console
-      console.error('[DbProvider] Migration failed:', error.message);
+      console.error('[DatabaseGate] Migration failed:', error.message);
     }
 
     return null;
@@ -32,8 +39,6 @@ export const DbProvider = ({ children }: DbProviderProps) => {
       </View>
     );
   }
-
-  void seedDatabase();
 
   return <>{children}</>;
 };

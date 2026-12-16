@@ -15,6 +15,24 @@ export const useStyles = createStyles(
       marginBottom: spacing.xxxl,
       textTransform: 'uppercase' as const,
     },
+    headerRow: {
+      alignItems: 'center' as const,
+      flexDirection: 'row' as const,
+      justifyContent: 'space-between' as const,
+    },
+    createButton: {
+      alignItems: 'center' as const,
+      backgroundColor: colors.accent.primary,
+      borderRadius: 24,
+      height: 48,
+      justifyContent: 'center' as const,
+      marginBottom: spacing.xxxl,
+      width: 48,
+    },
+    createText: {
+      ...typography.heading.md,
+      color: colors.background.primary,
+    },
     emptyContainer: {
       flex: 1,
       alignItems: 'center' as const,

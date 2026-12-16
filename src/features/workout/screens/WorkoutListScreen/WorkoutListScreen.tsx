@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Header } from '../../../../shared/components/Header';
 import { useStyles } from './styles';
 
 export const WorkoutListScreen = () => {
@@ -15,7 +16,7 @@ export const WorkoutListScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>{t('workout.title')}</Text>
+      <Header title={t('workout.title')} />
 
       <View style={styles.emptyContainer}>
         <Text style={styles.emptyText}>{t('workout.empty')}</Text>
