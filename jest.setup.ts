@@ -59,3 +59,21 @@ jest.mock('@shopify/flash-list', () => {
 
   return { FlashList: FlatList };
 });
+
+jest.mock('@callstack/liquid-glass', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { View } = require('react-native');
+
+  return { LiquidGlassView: View };
+});
+
+jest.mock('@sbaiahmed1/react-native-blur', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { View } = require('react-native');
+
+  return { ProgressiveBlurView: View };
+});
+
+jest.mock('@react-navigation/bottom-tabs/unstable', () => ({
+  createNativeBottomTabNavigator: () => () => null,
+}));

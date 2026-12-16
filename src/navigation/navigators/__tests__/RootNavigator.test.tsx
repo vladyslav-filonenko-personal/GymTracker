@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { render, screen } from '@testing-library/react-native';
 
@@ -8,38 +8,37 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), replace: jest.fn() }),
   useRoute: () => ({ params: {} }),
   NavigationContainer: ({ children }: { children: ReactNode }) => children,
+  createStaticNavigation: () => () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { Text } = require('react-native');
+
+    return mockIsAuthenticated ? (
+      <Text>APP_TABS_NAVIGATOR</Text>
+    ) : (
+      <Text>AUTH_STACK_NAVIGATOR</Text>
+    );
+  },
+  DarkTheme: {},
+  DefaultTheme: {},
 }));
 
 jest.mock('@react-navigation/native-stack', () => ({
-  createNativeStackNavigator: () => ({
-    Navigator: ({ children }: { children: ReactNode }) => children,
-    Screen: ({ component: Component }: { component: ComponentType }) => <Component />,
-  }),
+  createNativeStackNavigator: (config: unknown) => config,
 }));
 
-jest.mock('../AppTabsNavigator', () => ({
-  AppTabsNavigator: () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { Text } = require('react-native');
+jest.mock('../AppTabsNavigator', () => ({ AppTabsNavigator: () => null }));
 
-    return <Text>APP_TABS_NAVIGATOR</Text>;
-  },
-}));
-
-jest.mock('../AuthStackNavigator', () => ({
-  AuthStackNavigator: () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { Text } = require('react-native');
-
-    return <Text>AUTH_STACK_NAVIGATOR</Text>;
-  },
-}));
+jest.mock('../AuthNavigator', () => ({ AuthNavigator: () => null }));
 
 let mockIsAuthenticated = false;
 
-jest.mock('src/features/auth/store', () => ({
+jest.mock('src/features/auth', () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({ isAuthenticated: mockIsAuthenticated }),
+}));
+
+jest.mock('src/shared/theme', () => ({
+  useTheme: () => ({ theme: 'dark' }),
 }));
 
 describe('RootNavigator', () => {

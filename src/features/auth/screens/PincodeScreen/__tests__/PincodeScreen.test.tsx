@@ -167,10 +167,7 @@ describe('PincodeScreen', () => {
     await screen.findByText('1');
 
     // Assert
-    expect(mockNavigate).toHaveBeenCalledWith('App', {
-      screen: 'WorkoutTab',
-      params: { screen: 'WorkoutList' },
-    });
+    expect(mockNavigate).toHaveBeenCalledWith('App');
   });
 
   it('should not navigate when verifyPin fails', async () => {
@@ -227,10 +224,7 @@ describe('PincodeScreen', () => {
 
     // Assert
     expect(mockSetupPin).toHaveBeenCalledWith('1234');
-    expect(mockNavigate).toHaveBeenCalledWith('App', {
-      screen: 'WorkoutTab',
-      params: { screen: 'WorkoutList' },
-    });
+    expect(mockNavigate).toHaveBeenCalledWith('App');
   });
 
   it('should not call setupPin and should reset to create when confirmed pin does not match', async () => {
