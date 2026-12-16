@@ -46,4 +46,16 @@ describe('seedExercises', () => {
     expect(db.insert as jest.Mock).toHaveBeenCalled();
     expect(storage.set).toHaveBeenCalledWith(MMKV_KEYS.EXERCISES_SEEDED, true);
   });
+
+  it('throws when a seeded exercise references missing lookup data', async () => {
+    (storage.getBoolean as jest.Mock).mockReturnValue(false);
+    const mockDb = db as unknown as Record<string, jest.Mock>;
+
+    mockDb.where.mockResolvedValueOnce([{ id: 1 }]).mockResolvedValueOnce([]);
+
+    await expect(seedExercises()).rejects.toThrow(
+      'Missing reference data for seeded exercise "Barbell Bench Press"',
+    );
+    expect(storage.set).not.toHaveBeenCalled();
+  });
 });
