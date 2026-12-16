@@ -1456,6 +1456,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@callstack/liquid-glass@npm:^0.8.2":
+  version: 0.8.2
+  resolution: "@callstack/liquid-glass@npm:0.8.2"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/3eb3340b335eba263d75a2301fa5afc7e1202a5b306915949abdb4d23bd10ed8edeebf6604a281ff4dbfb6ab363e8c987caf6f2d9418c0eef5ffdd4b32865954
+  languageName: node
+  linkType: hard
+
 "@drizzle-team/brocli@npm:^0.10.2":
   version: 0.10.2
   resolution: "@drizzle-team/brocli@npm:0.10.2"
@@ -3207,6 +3217,16 @@ __metadata:
   dependencies:
     nanoid: "npm:^3.3.11"
   checksum: 10c0/eca376de83ed618d637c40ca6946f94de2c8bafe4edeaf873708f6a2a45759320692a9e86e1a5e53c2919594cc20b170775c2de22b947114cf125f66f5051b6c
+  languageName: node
+  linkType: hard
+
+"@sbaiahmed1/react-native-blur@npm:^6.0.2":
+  version: 6.0.2
+  resolution: "@sbaiahmed1/react-native-blur@npm:6.0.2"
+  peerDependencies:
+    react: ">=18.2.0"
+    react-native: ">=0.80.0"
+  checksum: 10c0/6bb9c96bf7117169601a93279d2e85f853cba47081c00f667445ca8bc265464a7033a251821100f5106dd7ad361fab90441b3261daf0c6ba2777e4fe6a71b7a6
   languageName: node
   linkType: hard
 
@@ -6815,6 +6835,7 @@ __metadata:
     "@babel/core": "npm:^7.25.2"
     "@babel/preset-env": "npm:^7.25.3"
     "@babel/runtime": "npm:^7.25.0"
+    "@callstack/liquid-glass": "npm:^0.8.2"
     "@eslint/compat": "npm:^2.1.0"
     "@eslint/js": "npm:^9.31.0"
     "@op-engineering/op-sqlite": "npm:^11.0.4"
@@ -6829,6 +6850,7 @@ __metadata:
     "@react-navigation/material-top-tabs": "npm:^7.4.27"
     "@react-navigation/native": "npm:^7.2.4"
     "@react-navigation/native-stack": "npm:^7.14.5"
+    "@sbaiahmed1/react-native-blur": "npm:^6.0.2"
     "@shopify/flash-list": "npm:^2.3.2"
     "@testing-library/react-native": "npm:^13.2.0"
     "@trivago/prettier-plugin-sort-imports": "npm:^6.0.2"

@@ -11,6 +11,13 @@ export const useStyles = createStyles(({ colors, spacing, radius, typography }) 
     borderColor: colors.border,
     marginBottom: spacing.md,
   },
+  iconContainer: {
+    borderColor: colors.accent.primary,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    padding: spacing.xs,
+    backgroundColor: colors.background.card,
+  },
   textBlock: {
     flex: 1,
     marginLeft: spacing.md,

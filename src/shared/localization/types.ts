@@ -13,6 +13,50 @@ export interface Translations {
   exercises: {
     title: string;
     empty: string;
+    create: string;
+    createTitle: string;
+    name: string;
+    description: string;
+    discipline: string;
+    equipment: string;
+    muscles: string;
+    tracking: string;
+    steps: {
+      name: string;
+      discipline: string;
+      muscles: string;
+      equipment: string;
+      tracking: string;
+      review: string;
+    };
+    nameHint: string;
+    nameDescription: string;
+    sportDescription: string;
+    musclesDescription: string;
+    equipmentDescription: string;
+    trackingDescription: string;
+    reviewDescription: string;
+    quickSuggestions: string;
+    noneEquipment: string;
+    saveExercise: string;
+    back: string;
+    continue: string;
+    stepOf: string;
+    clearSelection: string;
+    selectMuscleHint: string;
+    save: string;
+    cancel: string;
+    addNew: string;
+    noSelection: string;
+    required: string;
+    duplicate: string;
+    saveError: string;
+    trackingOptions: {
+      reps: string;
+      time: string;
+      distance: string;
+      nothing: string;
+    };
   };
   workout: {
     title: string;

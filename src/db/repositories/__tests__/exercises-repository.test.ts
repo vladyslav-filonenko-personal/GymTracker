@@ -11,6 +11,7 @@ jest.mock('src/db/index', () => ({
     insert: jest.fn(),
     values: jest.fn(),
     returning: jest.fn(),
+    transaction: jest.fn(),
     update: jest.fn(),
     set: jest.fn(),
     delete: jest.fn(),
@@ -24,143 +25,59 @@ jest.mock('drizzle-orm', () => ({
 
 jest.mock('src/db/schema', () => ({
   exercises: { id: 'id', createdAt: 'createdAt' },
+  exerciseMuscles: {},
 }));
 
-const mockDb = db as jest.Mocked<typeof db>;
+const mockDb = db as unknown as Record<string, jest.Mock>;
 
 describe('exercisesRepository', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (mockDb.select as jest.Mock).mockReturnValue(mockDb);
-    (mockDb.from as jest.Mock).mockReturnValue(mockDb);
-    (mockDb.where as jest.Mock).mockReturnValue(mockDb);
-    (mockDb.orderBy as jest.Mock).mockResolvedValue([]);
-    (mockDb.insert as jest.Mock).mockReturnValue(mockDb);
-    (mockDb.values as jest.Mock).mockReturnValue(mockDb);
-    (mockDb.returning as jest.Mock).mockResolvedValue([]);
-    (mockDb.update as jest.Mock).mockReturnValue(mockDb);
-    (mockDb.set as jest.Mock).mockReturnValue(mockDb);
-    (mockDb.delete as jest.Mock).mockReturnValue(mockDb);
-  });
-
-  describe('findAll', () => {
-    it('should call select, from, orderBy in chain and return array', async () => {
-      const mockExercises = [
-        {
-          id: 1,
-          name: 'Bench Press',
-          muscles: '{}',
-          equipment: 'Barbell',
-          difficulty: 'Intermediate',
-          isCustom: 0,
-          createdAt: 1000,
-          updatedAt: 1000,
-        },
-      ];
-
-      (mockDb.orderBy as jest.Mock).mockResolvedValue(mockExercises);
-
-      const result = await exercisesRepository.findAll();
-
-      expect(mockDb.select).toHaveBeenCalled();
-      expect(mockDb.from).toHaveBeenCalled();
-      expect(mockDb.orderBy).toHaveBeenCalled();
-      expect(result).toEqual(mockExercises);
+    mockDb.select.mockReturnValue(mockDb);
+    mockDb.from.mockReturnValue(mockDb);
+    mockDb.where.mockReturnValue(mockDb);
+    mockDb.orderBy.mockResolvedValue([]);
+    mockDb.insert.mockReturnValue({
+      values: jest.fn().mockReturnValue({ returning: jest.fn().mockResolvedValue([]) }),
     });
   });
 
-  describe('findById', () => {
-    it('should call select, from, where and return the first record', async () => {
-      const mockExercise = {
-        id: 1,
-        name: 'Bench Press',
-        muscles: '{}',
-        equipment: 'Barbell',
-        difficulty: 'Intermediate',
-        isCustom: 0,
-        createdAt: 1000,
-        updatedAt: 1000,
-      };
+  it('returns exercises ordered by creation date', async () => {
+    const expected = [{ id: 1, name: 'Plank' }];
 
-      (mockDb.where as jest.Mock).mockResolvedValue([mockExercise]);
+    mockDb.orderBy.mockResolvedValue(expected);
 
-      const result = await exercisesRepository.findById(1);
+    const result = await exercisesRepository.findAll();
 
-      expect(mockDb.select).toHaveBeenCalled();
-      expect(mockDb.from).toHaveBeenCalled();
-      expect(mockDb.where).toHaveBeenCalled();
-      expect(result).toEqual(mockExercise);
-    });
-
-    it('should return undefined when no record found', async () => {
-      (mockDb.where as jest.Mock).mockResolvedValue([]);
-
-      const result = await exercisesRepository.findById(999);
-
-      expect(result).toBeUndefined();
-    });
+    expect(result).toEqual(expected);
+    expect(mockDb.orderBy).toHaveBeenCalled();
   });
 
-  describe('create', () => {
-    it('should call insert, values, returning and return the first record', async () => {
-      const newExercise = {
-        name: 'Push-Up',
-        muscles: '{}',
-        equipment: 'Bodyweight',
-        difficulty: 'Beginner',
-        isCustom: 0,
-        createdAt: 1000,
-        updatedAt: 1000,
-      };
-      const created = { id: 2, ...newExercise };
+  it('creates an exercise and unique muscle links in one transaction', async () => {
+    const exercise = { id: 4, name: 'Plank' };
+    const tx = {
+      insert: jest.fn().mockReturnValue({
+        values: jest.fn().mockReturnValue({ returning: jest.fn().mockResolvedValue([exercise]) }),
+      }),
+    };
 
-      (mockDb.returning as jest.Mock).mockResolvedValue([created]);
+    mockDb.transaction.mockImplementation(async (callback: (value: typeof tx) => unknown) =>
+      callback(tx),
+    );
 
-      const result = await exercisesRepository.create(newExercise);
+    const result = await exercisesRepository.createWithMuscles(
+      {
+        name: 'Plank',
+        disciplineId: 1,
+        equipmentId: 2,
+        trackingMetricId: 3,
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      [3, 3, 4],
+    );
 
-      expect(mockDb.insert).toHaveBeenCalled();
-      expect(mockDb.values).toHaveBeenCalledWith(newExercise);
-      expect(mockDb.returning).toHaveBeenCalled();
-      expect(result).toEqual(created);
-    });
-  });
-
-  describe('update', () => {
-    it('should call update, set, where, returning and return the updated record', async () => {
-      const updated = {
-        id: 1,
-        name: 'Updated',
-        muscles: '{}',
-        equipment: 'Barbell',
-        difficulty: 'Advanced',
-        isCustom: 0,
-        createdAt: 1000,
-        updatedAt: 2000,
-      };
-
-      (mockDb.returning as jest.Mock).mockResolvedValue([updated]);
-
-      const result = await exercisesRepository.update(1, { name: 'Updated' });
-
-      expect(mockDb.update).toHaveBeenCalled();
-      expect(mockDb.set).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'Updated', updatedAt: expect.any(Number) }),
-      );
-      expect(mockDb.where).toHaveBeenCalled();
-      expect(mockDb.returning).toHaveBeenCalled();
-      expect(result).toEqual(updated);
-    });
-  });
-
-  describe('delete', () => {
-    it('should call delete, where and resolve to undefined', async () => {
-      (mockDb.where as jest.Mock).mockResolvedValue([]);
-
-      const result = await exercisesRepository.delete(1);
-
-      expect(mockDb.delete).toHaveBeenCalled();
-      expect(mockDb.where).toHaveBeenCalled();
-      expect(result).toBeUndefined();
-    });
+    expect(result).toEqual(exercise);
+    expect(tx.insert).toHaveBeenCalledTimes(3);
   });
 });

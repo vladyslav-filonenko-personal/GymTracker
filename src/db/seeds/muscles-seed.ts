@@ -1,0 +1,36 @@
+import { eq } from 'drizzle-orm';
+
+import { MMKV_KEYS, storage } from 'src/shared/utils/storage';
+
+import { db } from '../index';
+import { muscles } from '../schema';
+
+const MUSCLE_GROUPS = {
+  Arms: ['Biceps', 'Triceps', 'Forearms'],
+  Legs: ['Quadriceps', 'Hamstrings', 'Glutes', 'Calves', 'Hip Flexors'],
+  Back: ['Lats', 'Traps', 'Erector Spinae'],
+  Core: ['Abdominals', 'Obliques', 'Transverse Abdominis'],
+  Chest: ['Upper Chest', 'Lower Chest', 'Serratus Anterior'],
+  Shoulders: ['Front Deltoids', 'Side Deltoids', 'Rear Deltoids'],
+  Neck: ['Sternocleidomastoid', 'Splenius'],
+} as const;
+
+export const seedMuscles = async (): Promise<void> => {
+  if (storage.getBoolean(MMKV_KEYS.MUSCLES_SEEDED)) return;
+
+  for (const [parentName, children] of Object.entries(MUSCLE_GROUPS)) {
+    const parent = await db
+      .insert(muscles)
+      .values({ name: parentName })
+      .onConflictDoNothing()
+      .returning();
+    const existingParents = await db.select().from(muscles).where(eq(muscles.name, parentName));
+    const parentId = parent[0]?.id ?? existingParents[0].id;
+
+    for (const name of children) {
+      await db.insert(muscles).values({ name, parentId }).onConflictDoNothing();
+    }
+  }
+
+  storage.set(MMKV_KEYS.MUSCLES_SEEDED, true);
+};

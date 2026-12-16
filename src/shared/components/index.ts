@@ -1,1 +1,1 @@
-export { DbProvider } from './DbProvider';
+export { DatabaseGate } from './DatabaseGate';
