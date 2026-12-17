@@ -1,10 +1,12 @@
 # GymTracker — Global Project Context
 
 ## What This App Is
+
 GymTracker is a **React Native 0.84.1** (React 19, TypeScript strict) MVP for tracking personal gym workouts.
 It is **local-only, single-user, no backend**.
 
 ## MVP Features
+
 1. **Auth** — Biometric (Face ID / Touch ID) with PIN as fallback
 2. **Workout Logging** — Create workouts, add exercises, log sets/reps/weight
 3. **Workout Process** — Launch workout, track sets/reps/weight, mark exercises as complete
@@ -12,21 +14,23 @@ It is **local-only, single-user, no backend**.
 5. **Settings** — Enable/disable biometrics, choose theme (dark / light / system)
 
 ## Tech Stack
-| Concern | Library |
-|---|---|
-| Framework | React Native 0.84.1, React 19, TypeScript strict |
-| Navigation | React Navigation v7 (native-stack, bottom-tabs) |
-| State | Zustand |
-| Key-Value Store | react-native-mmkv |
-| Secure Storage | react-native-keychain |
-| Database | @op-engineering/op-sqlite + drizzle-orm |
-| Biometrics | react-native-biometrics |
-| Icons | react-native-svg |
-| Animations | react-native-reanimated v4 |
-| Localization | i18next + react-i18next |
-| Testing | Jest, @testing-library/react-native, jest-extended |
+
+| Concern         | Library                                            |
+| --------------- | -------------------------------------------------- |
+| Framework       | React Native 0.84.1, React 19, TypeScript strict   |
+| Navigation      | React Navigation v7 (native-stack, bottom-tabs)    |
+| State           | Zustand                                            |
+| Key-Value Store | react-native-mmkv                                  |
+| Secure Storage  | react-native-keychain                              |
+| Database        | @op-engineering/op-sqlite + drizzle-orm            |
+| Biometrics      | react-native-biometrics                            |
+| Icons           | react-native-svg                                   |
+| Animations      | react-native-reanimated v4                         |
+| Localization    | i18next + react-i18next                            |
+| Testing         | Jest, @testing-library/react-native, jest-extended |
 
 ## Project Folder Structure
+
 ```
 src/
   features/
@@ -50,6 +54,7 @@ src/
 ```
 
 ## Non-Negotiable Rules
+
 - TypeScript strict — zero `any`, zero `ts-ignore` without comment
 - Named exports only — no default exports
 - No hardcoded colors, spacing, font sizes, or font weights — always use theme tokens
