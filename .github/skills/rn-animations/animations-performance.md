@@ -60,7 +60,7 @@ Reanimated can handle many animated components, but performance degrades at scal
 | iOS             | ~500 components |
 | Low-end Android | ~100 components |
 
-For lists with many animated items, consider reducing animation complexity on low-end devices using `useReducedMotion`. For highly complex animation scenes (hundreds of elements), consider Reanimated + `react-native-skia` instead of animating native views.
+For lists with many animated items, consider reducing animation complexity on low-end devices using `useReducedMotion`. For highly complex animation scenes (hundreds of elements), a canvas renderer such as `react-native-skia` would help — it is not installed, so ask before adding it.
 
 ---
 

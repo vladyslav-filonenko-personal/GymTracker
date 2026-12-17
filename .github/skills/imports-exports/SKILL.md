@@ -12,29 +12,36 @@ Only create `index.ts` when a folder is a **module or feature** that other code 
 - Feature folders and their sub-folders (e.g. `features/auth/`, `features/auth/store/`)
 - Shared sub-domains (e.g. `shared/utils/`, `shared/theme/`)
 - Component folders (e.g. `components/Button/`)
+- Module entry points imported as a unit (e.g. `src/db/`, `src/db/schema/`, `src/db/repositories/`, `src/navigation/`)
 
 **Do NOT create `index.ts`:**
-- Container/grouping folders that are never imported directly (e.g. `shared/`, `navigation/`, `db/`)
+- Container/grouping folders that are never imported directly (e.g. `src/shared/`, `src/features/`)
 - Flat collections where each file is imported by name
 
 When a barrel exists, it must re-export everything consumed by other modules. If a symbol is missing, add it.
 
 ## When to Use the Barrel vs Direct Path
-- **Cross-folder import** → always use the barrel
+- **Cross-folder import** → always use the barrel, with an absolute `src/...` path — never climb with `../../`
 - **Within the same folder** → use relative path (`./helpers`, `../types`)
 - **Exception — circular dependency** → if using the barrel would create a circular dependency (module A barrel → module B → module A barrel), import directly from the leaf file instead. This applies to both source files and their test files — the cycle is present at test runtime too and causes exports to resolve as `undefined`.
 
   **How to detect:** if file `a/foo.ts` imports from `b/index.ts`, and any file inside `b/` imports from `a/index.ts`, a cycle exists. Fix by importing the specific leaf file in `a/foo.ts` instead of the barrel.
 
 ```ts
-// ✅ Cross-folder — use barrel
+// ✅ Cross-folder — use barrel, absolute path
 import { foo, bar } from 'src/shared/utils';
 import { useFeatureStore } from 'src/features/auth';
+
+// ❌ Cross-folder — relative climb
+import { Header } from '../../../../shared/components/Header';
 
 // ✅ Same-folder — use relative
 import type { StepType } from '../types';
 import { formatValue } from './helpers';
 ```
+
+## Import Order
+Prettier (`@trivago/prettier-plugin-sort-imports`) sorts and groups imports on `yarn format`: `react` → `react-native` → third-party → `src/...` → relative. Don't order them by hand.
 
 ## Combine Same-Source Imports
 Multiple value imports from the same module must be merged into one statement. Type imports must be **separate** from value imports using `import type`:
@@ -78,6 +85,7 @@ export { bar } from './bar';
 ```ts
 // ✅ Correct index.ts
 export { Card } from './Card';
+
 export type { CardProps } from './Card';
 
 // ❌ Wrong — logic in index

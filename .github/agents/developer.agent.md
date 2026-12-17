@@ -64,7 +64,7 @@ You are an expert full-cycle developer specializing in TypeScript, React Native,
 
 ### Phase 4 — Unit Testing
 
-Write unit tests **after implementation is complete**, covering all new and modified code. Use the **`unit-testing` skill** for all conventions, patterns, and rules — do not duplicate them here.
+Write unit tests **after implementation is complete**, covering all new and modified code. Follow `.github/instructions/tests.instructions.md` for all conventions, patterns, and rules — do not duplicate them here.
 
 ### Phase 5 — Automated Verification
 

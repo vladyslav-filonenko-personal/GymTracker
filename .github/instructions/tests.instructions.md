@@ -1,21 +1,31 @@
 ---
-applyTo:
-  - "**/__tests__/**"
-  - "**/*.test.{ts,tsx}"
-  - "**/*.spec.{ts,tsx}"
+applyTo: "**/__tests__/**, **/*.test.ts, **/*.test.tsx"
 ---
 
 # Testing Instructions
 
 ## Stack
-- **Jest** — test runner (configured in `jest.config.js`)
-- **`jest.setup.ts`** — global test setup (runs before every test file). Check this file to see what is already globally mocked — do **not** re-mock those modules in individual test files.
-- **@testing-library/react-native** — component and hook testing (also used for snapshots)
-- **jest-extended** — additional matchers
+- **Jest** (`jest.config.js`) + **@testing-library/react-native** + **jest-extended**
+- **`jest.setup.ts`** runs before every test file and globally mocks MMKV, Keychain, `@react-navigation/native`, biometrics, op-sqlite, drizzle's op-sqlite driver and migrator, safe-area-context, Reanimated and FlashList. Never re-mock those per file; add a global mock there only when most test files need it.
+
+## What to Test
+- **Test:** anything with logic, conditions, side effects or behaviour — stores, hooks, components, screens, helpers, repositories, seeds
+- **Don't test:** static data files with no logic (`constants.ts`, `tokens.ts`, `colors.ts`)
+
+## Location
+Tests live in a `__tests__/` folder next to the file under test:
+```
+src/features/auth/store/auth-store.ts
+src/features/auth/store/__tests__/auth-store.test.ts
+```
 
 ## Principles
+- **AAA in every test** — `// Arrange`, `// Act`, `// Assert` comments (`// Arrange & Act` when combined)
+- **Independent** — `beforeEach(() => jest.clearAllMocks())`, reset store state in `beforeEach`
+- **Repeatable** — mock `Date.now()` and `Math.random()` when the code uses them
+- **Fast** — mock all I/O (DB, MMKV, Keychain, biometrics)
+- Every test has explicit `expect`s
 
-### AAA Pattern (mandatory in every test)
 ```ts
 it('should return formatted weight', () => {
   // Arrange
@@ -29,107 +39,25 @@ it('should return formatted weight', () => {
 });
 ```
 
-### FIRST Principles
-- **Fast** — mock all I/O (DB, MMKV, Keychain, biometrics, network)
-- **Independent** — no shared state between tests; `beforeEach(() => jest.clearAllMocks())`
-- **Repeatable** — mock `Date.now()` and `Math.random()` when used
-- **Self-validating** — every test has explicit `expect` statements
-- **Timely** — write tests alongside implementation, not after
+## By Test Type
 
-## File Location Convention
-Tests live in a `__tests__/` folder next to the file they test:
-```
-Source: src/features/auth/hooks/use-pincode.ts
-Test:   src/features/auth/hooks/__tests__/use-pincode.test.ts
-```
-
-## Snapshot Tests
-Use `render` from `@testing-library/react-native` for all snapshot tests:
+**Components / screens** — `render` + `toMatchSnapshot()` for rendering, `fireEvent` for interactions:
 ```tsx
-import { render } from '@testing-library/react-native';
+const { toJSON } = render(<WorkoutCard title="Push" date="Mon" onPress={jest.fn()} />);
 
-it('renders correctly', () => {
-  const { toJSON } = render(<WorkoutCard workout={mockWorkout} onPress={jest.fn()} />);
-
-  expect(toJSON()).toMatchSnapshot();
-});
+expect(toJSON()).toMatchSnapshot();
 ```
 
-## Hook Tests
-Use `renderHook` and `act` from `@testing-library/react-native`. Cover: initial state, each action, async loading transitions, and error handling:
+**Hooks** — `renderHook` + `act`. Cover the initial state, each action, async loading transitions and error handling.
+
+**Stores** — call actions inside `act`; reset with `setState` in `beforeEach`:
 ```ts
-import { act, renderHook } from '@testing-library/react-native';
-
-import { useWorkoutForm } from '../use-workout-form';
-
-jest.mock('src/features/workout/store/workout-store');
-
-describe('useWorkoutForm', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('should have empty name and no error initially', () => {
-    // Arrange & Act
-    const { result } = renderHook(() => useWorkoutForm());
-
-    // Assert
-    expect(result.current.name).toBe('');
-    expect(result.current.error).toBeNull();
-  });
+beforeEach(() => {
+  jest.clearAllMocks();
+  useExercisesStore.setState({ exercises: [], isLoading: false, error: null });
 });
 ```
 
-## Helper Tests
-Every helper must be tested for happy path, edge cases, and error cases:
-```ts
-describe('formatWeight', () => {
-  it('should format weight with kg suffix', () => {
-    // Arrange
-    const weight = 100;
+**Helpers** — happy path, edge cases (zero, empty, boundaries) and invalid input.
 
-    // Act
-    const result = formatWeight(weight);
-
-    // Assert
-    expect(result).toBe('100 kg');
-  });
-
-  it('should handle zero weight', () => {
-    // Arrange
-    const weight = 0;
-
-    // Act
-    const result = formatWeight(weight);
-
-    // Assert
-    expect(result).toBe('0 kg');
-  });
-});
-```
-
-## Store Tests
-Use `act` to call store actions. Reset state in `beforeEach` via `store.getState().reset()` or by re-initializing the store:
-```ts
-import { act, renderHook } from '@testing-library/react-native';
-
-import { useAuthStore } from '../auth-store';
-
-describe('useAuthStore', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    act(() => useAuthStore.getState().reset());
-  });
-
-  it('should set PIN and mark as configured', () => {
-    // Arrange & Act
-    act(() => useAuthStore.getState().setPin('1234'));
-
-    // Assert
-    expect(useAuthStore.getState().isPinConfigured).toBe(true);
-  });
-});
-```
-
-## Standard Mocks
-MMKV, Keychain, Navigation (`@react-navigation/native`), and Biometrics are globally mocked in `jest.setup.ts` — no per-test setup needed for these.
+**Repositories** — `jest.mock('src/db/index', ...)` with a chainable `db` mock, plus `jest.mock('drizzle-orm', ...)` for operators like `eq` and `desc`; assert the query chain each method builds and what it returns.

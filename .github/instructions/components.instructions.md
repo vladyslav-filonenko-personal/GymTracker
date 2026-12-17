@@ -1,39 +1,36 @@
 ---
-applyTo: "src/**/*.tsx, src/**/components/**"
+applyTo: "src/**/*.tsx, src/**/components/**, src/**/screens/**"
 ---
 
 # Component & Screen Instructions
 
-> **Aesthetic:** Bold, athletic, performance-focused. Dark-mode first. Inspired by Strong and Hevy — clean, high contrast, metrics-prominent.
+> **Aesthetic:** Bold, athletic, performance-focused. Dark-mode first. Clean, high contrast, metrics-prominent.
 
 ## Folder Structure
-Every component and screen lives in its own PascalCase folder. Only create optional files when they are actually needed — never create empty files.
+Every component and screen lives in its own PascalCase folder. Create optional files only when needed — never empty files.
 
 ```
 WorkoutCard/
   WorkoutCard.tsx     ← JSX + props (required)
-  styles.ts           ← styles factory (optional — only if the component has styles)
-  constants.ts        ← component-scoped constants (optional)
-  helpers.ts          ← component-scoped pure helpers (optional)
-  hooks.ts            ← component-scoped hooks (optional)
-  index.ts            ← re-export (required, always .ts not .tsx)
+  styles.ts           ← styles factory (if the component has styles)
+  constants.ts        ← component-scoped constants
+  helpers.ts          ← component-scoped pure helpers
+  hooks.ts            ← component-scoped hooks
+  types.ts            ← complex internal / exported API types
+  index.ts            ← re-export (required, always .ts)
   __tests__/
     WorkoutCard.test.tsx
     helpers.test.ts   ← only if helpers.ts exists
     hooks.test.ts     ← only if hooks.ts exists
 ```
 
-## File Naming Inside a Component Folder
-| File | Convention | Example |
+| Type | Used by | Location |
 |---|---|---|
-| Component file | PascalCase | `WorkoutCard.tsx` |
-| Styles | lowercase single-word | `styles.ts` |
-| Helpers | lowercase single-word | `helpers.ts` |
-| Hooks | lowercase single-word | `hooks.ts` |
-| Constants | lowercase single-word | `constants.ts` |
-| Barrel export | lowercase | `index.ts` |
+| Component | 1 feature | `src/features/<name>/components/<ComponentName>/` |
+| Component | 2+ features | `src/shared/components/<ComponentName>/` |
+| Screen | — | `src/features/<name>/screens/<ScreenName>/` |
 
-## Component File Structure (`WorkoutCard.tsx`)
+## Component File (`WorkoutCard.tsx`)
 ```tsx
 import { Pressable, Text } from 'react-native';
 
@@ -57,12 +54,7 @@ export const WorkoutCard = ({ title, date, onPress }: WorkoutCardProps) => {
 };
 ```
 
-If the component needs theme values for conditional logic (not styles), destructure from `useStyles`:
-```tsx
-const { styles, colors, isDark } = useStyles();
-```
-
-Only call `useTheme()` directly when you need `setTheme` or other non-style actions.
+Theme values needed for logic (not styles) also come from `useStyles`: `const { styles, colors, isDark } = useStyles();`
 
 ## Styles File (`styles.ts`)
 ```ts
@@ -77,72 +69,55 @@ export const useStyles = createStyles(({ colors, spacing, radius, typography }) 
     padding: spacing.lg,
   },
   title: {
-    ...typography.bodyLarge,
+    ...typography.body.lg,
   },
   date: {
-    ...typography.bodySmall,
+    ...typography.body.sm,
     color: colors.text.secondary,
   },
 }));
 ```
 
-`createStyles` calls `StyleSheet.create` internally — no need to import `StyleSheet` in `styles.ts`.
-Typography tokens already include `color: colors.text.primary` — override only when using a different color.
-
-## Index File (`index.ts`)
+Runtime values (e.g. safe-area insets) go in as a typed second argument:
 ```ts
-export { WorkoutCard } from './WorkoutCard';
+export const useStyles = createStyles(
+  ({ colors }, { topInset }: { topInset: number }) => ({
+    container: { flex: 1, backgroundColor: colors.background.primary, paddingTop: topInset },
+  }),
+);
+// usage: const { styles } = useStyles({ topInset });
 ```
 
+- `createStyles` calls `StyleSheet.create` itself — no `StyleSheet` import, no inline styles in `.tsx`
+- Typography tokens already carry `color: colors.text.primary`; override `color` only when needed
+
 ## Rules
-- Named exports only — no `export default`
-- One component per folder
-- Arrow functions everywhere — no `function` declarations
-- Export on the same line as declaration
-- `index.ts` extension always `.ts` — never `.tsx`
-- Styles go in `styles.ts` using `createStyles` — no `StyleSheet.create` in `.tsx` files, no inline styles
-- Import `useStyles` from `./styles` — never call `useTheme()` for styling
-- Extract all business logic into hooks (`hooks.ts` or feature-level hooks)
+- One component per folder; `index.ts` re-exports it
+- Business logic goes in `hooks.ts` or feature hooks — screens are thin
 - No commented-out code
-- **Lists**: always use `FlashList` from `@shopify/flash-list` — never `FlatList`. Do NOT pass `estimatedItemSize` (v2 handles sizing automatically). Ensure the parent container has defined bounds (`flex: 1` or fixed height).
-
-## Where to Place
-| Type | Scope | Location |
-|---|---|---|
-| Component | 1 feature | `src/features/<name>/components/<ComponentName>/` |
-| Component | 2+ features | `src/shared/components/<ComponentName>/` |
-| Screen | any | `src/features/<name>/screens/<ScreenName>/` |
-
-## Design System Rules
-- NEVER hardcode colors, spacing, font sizes or weights — always use tokens
-- Spread typography tokens: `{ ...typography.heading.xl }` — they include `color: colors.text.primary` by default; override only when needed: `{ ...typography.body.md, color: colors.text.secondary }`
-- NEVER override `fontSize` or `fontWeight` after spreading a token — add a new token to `tokens.ts`
-- `isDark` comes from `useStyles` — no need to call `useTheme()` for it
+- **Lists**: `FlashList` from `@shopify/flash-list`, never `FlatList`; no `estimatedItemSize`; parent needs bounds (`flex: 1` or a fixed height)
 - Screen horizontal padding: `spacing.lg`
-- Token values live in `src/shared/theme/tokens.ts` and `src/shared/theme/colors.ts`
 
 ## Component Guidelines
 - **Buttons**: full-width on forms, 48px min height, `accent.primary` fill, `radius.lg`
 - **Cards**: `background.card`, 1px `border`, `radius.lg`, padding `spacing.lg`
 - **Inputs**: `surface` background, 48px height, `radius.md`
-- **Bottom tabs**: `background.secondary`, active icon in `accent.primary`
 - **FAB**: 56px, `accent.primary`, shadow, bottom-right
 
 ## Common Tokens
+Defined in `src/shared/theme/tokens.ts` and `src/shared/theme/colors.ts`.
+
 | Token | Usage |
 |---|---|
-| `colors.background.card` | Card background |
 | `colors.background.primary` | Screen background |
-| `colors.text.primary` | Main text |
-| `colors.text.secondary` | Subtitles, metadata |
+| `colors.background.card` | Card background |
+| `colors.text.primary` / `colors.text.secondary` | Main text / subtitles, metadata |
 | `colors.accent.primary` | Buttons, highlights |
 | `colors.border` | Borders, dividers |
 | `spacing.lg` | Default padding |
-| `radius.lg` | Card border radius |
-| `radius.md` | Input border radius |
-| `typography.heading.xl` | Screen titles |
-| `typography.heading.md` | Card headers |
-| `typography.body.md` | Default body text |
+| `radius.lg` / `radius.md` | Cards / inputs |
+| `typography.display.sm` / `display.md` | Large hero text and numbers |
+| `typography.heading.xl` … `heading.sm` | Screen titles → card headers |
+| `typography.body.lg` / `body.md` / `body.sm` | Body text (`md` is default) |
 | `typography.caption` | Fine print, metadata |
 | `typography.label` | Section headers, uppercase labels |
-| `isDark` | Dark theme flag (from `useStyles`) |

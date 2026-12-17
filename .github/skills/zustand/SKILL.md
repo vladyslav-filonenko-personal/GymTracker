@@ -8,21 +8,21 @@ description: 'GymTracker Zustand v5 store conventions. Use when creating, modify
 ## Store Location
 One slice per feature, inside the feature folder with a barrel `index.ts`:
 ```
-src/features/workout/store/
-  workout-store.ts
+src/features/workouts/store/
+  workouts-store.ts
   index.ts          ← re-exports only
 ```
 
-Always import from the barrel, never the slice file directly:
+Always import from a barrel, never the slice file directly (other features import from the feature barrel `src/features/workouts`):
 ```ts
-import { useWorkoutStore } from 'src/features/workout/store';
+import { useWorkoutStore } from 'src/features/workouts/store';
 ```
 
 ## Slice Template
 ```ts
 import { create } from 'zustand';
 
-import { workoutsRepository } from 'src/db/repositories/workouts-repository';
+import { workoutsRepository } from 'src/db/repositories';
 
 import type { Workout } from '../types';
 
@@ -58,14 +58,16 @@ export const useWorkoutStore = create<WorkoutState>(set => ({
 
 ## Async State Shape
 
-Defined in `src/shared/types/async-state.ts` — import from there:
+Flat fields on the slice, as in the template above — a named collection plus `isLoading` and `error`:
 ```ts
-import type { AsyncState } from 'src/shared/types/async-state';
-
-interface WorkoutState extends AsyncState<Workout[]> {
-  fetchWorkouts: () => Promise<void>;
+interface ExercisesState {
+  exercises: Exercise[];
+  isLoading: boolean;
+  error: string | null;
+  fetchExercises: () => Promise<void>;
 }
 ```
+Set `isLoading: true, error: null` before the call; set the data with `isLoading: false` on success, and `error` with `isLoading: false` on failure. Tests reset the slice with `useXStore.setState({ ...initial values })`.
 
 ## Selector Rules
 

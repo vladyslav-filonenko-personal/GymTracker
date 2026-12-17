@@ -1,11 +1,11 @@
 ---
 name: navigation
-description: 'React Navigation v7 patterns, APIs, and breaking changes vs v6. Use when creating navigators, typing navigation props, using navigation actions, or migrating v6 patterns.'
+description: 'React Navigation v7 static API patterns, typing, and breaking changes vs v6. Use when creating navigators, adding screens, typing screen params, using navigation actions, or migrating v6 patterns.'
 ---
 
-# React Navigation v7
+# React Navigation v7 — Static API
 
-Uses the **dynamic API** (JSX `<Stack.Screen>` children), not the static API.
+Navigators are declared as **config objects** (static API), never as JSX `<Stack.Screen>` children.
 
 ---
 
@@ -13,55 +13,102 @@ Uses the **dynamic API** (JSX `<Stack.Screen>` children), not the static API.
 
 ```
 src/navigation/
-  RootNavigator.tsx       ← NavigationContainer + auth gate
-  AuthStackNavigator.tsx  ← unauthenticated stack
-  AppTabsNavigator.tsx    ← bottom tab navigator
-  WorkoutNavigator.tsx    ← workout nested stack
-  ExercisesNavigator.tsx  ← exercises nested stack
-  SettingsNavigator.tsx   ← settings nested stack
-  hooks.ts                ← useAppNavigation, useAppRoute
-  types.ts                ← RootStackParamList, AppTabParamList
+  index.ts                     ← re-exports navigators
+  types.ts                     ← RootNavigator module augmentation (global typing)
+  navigators/
+    RootNavigator.tsx          ← RootStack + createStaticNavigation, auth gate via `if`
+    AuthNavigator.tsx          ← unauthenticated stack
+    AppTabsNavigator.tsx       ← native bottom tabs
+    WorkoutsNavigator.tsx      ← workouts nested stack
+    ExercisesNavigator.tsx     ← exercises nested stack
+    SettingsNavigator.tsx      ← settings nested stack
 ```
-
-**Param list rule:** leaf param lists (`WorkoutStackParamList`, etc.) live in their navigator file and are exported. Composite param lists (`AppTabParamList`, `RootStackParamList`) live in `types.ts` and use `NavigatorScreenParams<LeafParamList>`.
 
 ---
 
-## TypeScript — Param Lists
+## Declaring Navigators
 
-**Rules:** all param lists must be fully typed — no `any`; use `undefined` for screens with no params, never omit it.
-
-## Using Navigation in Components
-
-Always use `useAppNavigation` from `src/navigation/hooks` — never receive `navigation` as a screen prop:
 ```tsx
-import { useAppNavigation } from 'src/navigation/hooks';
+import {
+  createNativeStackNavigator,
+  createNativeStackScreen,
+} from '@react-navigation/native-stack';
 
-export const WorkoutListScreen = () => {
-  const navigation = useAppNavigation();
-  navigation.navigate('App', { screen: 'WorkoutTab', params: { screen: 'WorkoutList' } });
-  navigation.goBack();
-};
+export const ExercisesNavigator = createNativeStackNavigator({
+  screenOptions: { headerShown: false },
+  screens: {
+    ExercisesList: createNativeStackScreen({ screen: ExercisesListScreen }),
+    ExerciseCreate: createNativeStackScreen({ screen: ExerciseCreateScreen }),
+  },
+});
 ```
 
-Never call `useNavigation()` with a manual generic — `useAppNavigation` is the single typed entry point.
+Nested navigators are used directly as a `screen`. Tabs use `createNativeBottomTabNavigator` from `@react-navigation/bottom-tabs/unstable` (native tab bar, SF Symbol icons via `tabBarIcon: () => ({ type: 'sfSymbol', name: '...' })`).
 
-## Using Route Params
-
-Always use `useRoute` with an explicit `RouteProp` generic — never receive `route` as a screen prop:
+**Auth gating** — the static `if` hook on root screens; only screens whose hook returns `true` are rendered:
 ```tsx
-import { useRoute } from '@react-navigation/native';
-import type { RouteProp } from '@react-navigation/native';
+export const RootStack = createNativeStackNavigator({
+  screens: {
+    App: { if: useIsAuthenticated, screen: AppTabsNavigator },
+    Auth: { if: useIsNotAuthenticated, screen: AuthNavigator },
+  },
+});
 
-export const WorkoutDetailScreen = () => {
-  const route = useRoute<RouteProp<WorkoutStackParamList, 'WorkoutDetail'>>();
-  const { workoutId } = route.params; // typed
+const StaticRootNavigator = createStaticNavigation(RootStack);
+
+export const RootNavigator = () => {
+  const { theme } = useTheme();
+
+  return <StaticRootNavigator theme={theme === 'dark' ? DarkTheme : DefaultTheme} />;
 };
 ```
-
-`useRoute()` without a generic returns `object` params — always provide the `RouteProp` generic.
 
 ---
+
+## Typing
+
+Param lists are **inferred** from the config — never written by hand. `src/navigation/types.ts` registers the root navigator once:
+```ts
+import { RootStack } from './navigators';
+
+type RootStackType = typeof RootStack;
+
+declare module '@react-navigation/native' {
+  interface RootNavigator extends RootStackType {}
+}
+```
+
+After this, `useNavigation()` is typed for the whole tree — never pass it a generic. If you need the param list type itself: `StaticParamList<typeof SomeNavigator>`.
+
+---
+
+## Screen Params
+
+Declare params on the screen with `StaticScreenProps`; read them from the `route` prop:
+```tsx
+import type { StaticScreenProps } from '@react-navigation/native';
+
+type ExerciseDetailScreenProps = StaticScreenProps<{ exerciseId: number }>;
+
+export const ExerciseDetailScreen = ({ route }: ExerciseDetailScreenProps) => {
+  const { exerciseId } = route.params;
+};
+```
+
+Params must be serializable (ids, strings, numbers). Never pass callbacks through params — React Navigation warns about it and they break state persistence and deep links. Use a store or navigate back instead.
+
+---
+
+## Navigating
+
+```tsx
+const navigation = useNavigation();
+
+navigation.navigate('App', {
+  screen: 'Exercises',
+  params: { screen: 'ExerciseCreate' },
+});
+```
 
 ## Navigation Actions — v7 Breaking Changes
 
@@ -78,7 +125,7 @@ navigation.navigate('ParentTab', { screen: 'NestedScreen' });
 // popTo — go back to existing screen (or push if not present)
 navigation.popTo('PreviousScreen', { foo: 42 });
 
-// navigate no longer accepts `key` option — use `getId` prop on <Stack.Screen> instead
+// navigate no longer accepts a `key` option — use the `getId` screen config instead
 ```
 
 ---
@@ -96,37 +143,39 @@ navigation.popTo('PreviousScreen', { foo: 42 });
 
 **`formSheet` presentation** (native bottom sheet):
 ```ts
-options={{
+options: {
   presentation: 'formSheet',
   sheetAllowedDetents: [0.5, 1.0], // or 'fitToContents'
   sheetInitialDetentIndex: 0,
   sheetGrabberVisible: true,
   sheetCornerRadius: 16,
-}}
+}
 ```
 
 ```ts
-screenOptions={{ freezeOnBlur: true }} // prevent inactive screen re-renders
+screenOptions: { freezeOnBlur: true } // prevent inactive screen re-renders
 ```
 
 ---
 
-## Bottom Tabs — v7 Option Changes
+## Bottom Tabs (JS `createBottomTabNavigator`) — v7 Option Changes
+
+The app uses native tabs (`createNativeBottomTabNavigator` from `bottom-tabs/unstable`); these options apply only to the JS tab navigator.
 
 | v6 | v7 |
 |---|---|
 | `tabBarTestID` | `tabBarButtonTestID` |
-| `sceneContainerStyle` prop | `screenOptions={{ sceneStyle: ... }}` |
+| `sceneContainerStyle` prop | `screenOptions: { sceneStyle: ... }` |
 | `unmountOnBlur` | `popToTopOnBlur` |
 
 ```ts
-screenOptions={{
+screenOptions: {
   tabBarPosition: 'bottom', // 'bottom' | 'top' | 'left' | 'right'
   tabBarVariant: 'uikit',   // 'uikit' | 'material'
   animation: 'fade',        // 'fade' | 'shift' | 'none'
   popToTopOnBlur: true,
   freezeOnBlur: true,
-}}
+}
 ```
 
 ```ts
@@ -135,7 +184,7 @@ import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 ---
 
-## NavigationContainer — v7 Changes
+## Theme & State — v7 Changes
 
 ```ts
 // theme now requires fonts
