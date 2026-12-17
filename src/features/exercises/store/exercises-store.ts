@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 
 import { exercisesRepository } from 'src/db/repositories';
-import type { Exercise } from 'src/db/schema';
+import type { ExerciseWithDetails } from 'src/db/schema';
 
 interface ExercisesState {
-  exercises: Exercise[];
+  exercises: ExerciseWithDetails[];
   isLoading: boolean;
   error: string | null;
   fetchExercises: () => Promise<void>;
@@ -17,7 +17,7 @@ export const useExercisesStore = create<ExercisesState>(set => ({
   fetchExercises: async () => {
     set({ isLoading: true, error: null });
     try {
-      const data = await exercisesRepository.findAll();
+      const data = await exercisesRepository.findAllWithDetails();
 
       set({ exercises: data, isLoading: false });
     } catch (e) {

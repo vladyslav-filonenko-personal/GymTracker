@@ -1,4 +1,4 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 
 import { renderHook } from '@testing-library/react-native';
 
@@ -29,7 +29,7 @@ const buildThemeValue = (theme: 'dark' | 'light'): Theme => ({
 const createWrapper = (theme: 'dark' | 'light') => {
   const value = buildThemeValue(theme);
 
-  const Wrapper = ({ children }: { children: React.ReactNode }) => (
+  const Wrapper = ({ children }: { children: ReactNode }) => (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 

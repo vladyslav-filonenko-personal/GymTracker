@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
-import { useMigrations } from 'drizzle-orm/op-sqlite/migrator';
+import { useTranslation } from 'react-i18next';
 
-import { db, initializeDatabase, migrations } from 'src/db';
-
+import { useDatabaseSetup } from './hooks';
 import { useStyles } from './styles';
 
 interface DatabaseGateProps {
@@ -14,25 +13,26 @@ interface DatabaseGateProps {
 }
 
 export const DatabaseGate = ({ children }: DatabaseGateProps) => {
+  const { t } = useTranslation();
   const { styles, colors } = useStyles();
-  const { success, error } = useMigrations(db, migrations);
+  const { isReady, error } = useDatabaseSetup();
 
   useEffect(() => {
-    if (success) {
-      void initializeDatabase();
+    if (error && __DEV__) {
+      // eslint-disable-next-line no-console
+      console.error('[DatabaseGate] Database setup failed:', error.message);
     }
-  }, [success]);
+  }, [error]);
 
   if (error) {
-    if (__DEV__) {
-      // eslint-disable-next-line no-console
-      console.error('[DatabaseGate] Migration failed:', error.message);
-    }
-
-    return null;
+    return (
+      <View style={styles.container}>
+        <Text style={styles.errorText}>{t('database.error')}</Text>
+      </View>
+    );
   }
 
-  if (!success) {
+  if (!isReady) {
     return (
       <View style={styles.container}>
         <ActivityIndicator color={colors.accent.primary} />

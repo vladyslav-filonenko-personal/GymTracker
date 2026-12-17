@@ -23,8 +23,8 @@ export const Header = ({
   backAccessibilityLabel,
   addAccessibilityLabel,
 }: HeaderProps) => {
-  const { styles } = useStyles();
   const { top: topInset } = useSafeAreaInsets();
+  const { styles, colors } = useStyles({ topInset });
 
   return (
     <ProgressiveBlurView
@@ -32,7 +32,7 @@ export const Header = ({
       blurAmount={30}
       direction="blurredTopClearBottom"
       startOffset={0}
-      style={[styles.header, { paddingTop: topInset }]}
+      style={styles.header}
     >
       <View style={styles.headerContent}>
         {onBackPress && (
@@ -42,7 +42,7 @@ export const Header = ({
             style={styles.backButton}
           >
             <LiquidGlassView style={styles.buttonGlass} effect="regular" interactive>
-              <ChevronLeftIcon width={24} height={24} color="white" />
+              <ChevronLeftIcon width={24} height={24} color={colors.static.white} />
             </LiquidGlassView>
           </Pressable>
         )}
@@ -58,7 +58,7 @@ export const Header = ({
             style={styles.addButton}
           >
             <LiquidGlassView style={styles.buttonGlass} effect="regular" interactive>
-              <PlusIcon width={24} height={24} color="white" />
+              <PlusIcon width={24} height={24} color={colors.static.white} />
             </LiquidGlassView>
           </Pressable>
         )}

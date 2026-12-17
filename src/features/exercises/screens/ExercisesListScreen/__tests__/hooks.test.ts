@@ -1,4 +1,5 @@
-import { renderHook } from '@testing-library/react-native';
+import { useNavigation } from '@react-navigation/native';
+import { act, renderHook } from '@testing-library/react-native';
 
 import { useExercisesStore } from 'src/features/exercises/store';
 
@@ -8,53 +9,58 @@ jest.mock('src/features/exercises/store', () => ({
   useExercisesStore: jest.fn(),
 }));
 
-describe('useExercisesListScreen', () => {
-  const mockFetchExercises = jest.fn();
+const mockFetchExercises = jest.fn();
 
+const mockStore = (state: Record<string, unknown>) => {
+  (useExercisesStore as unknown as jest.Mock).mockImplementation(
+    (selector: (s: unknown) => unknown) =>
+      selector({ exercises: [], isLoading: false, fetchExercises: mockFetchExercises, ...state }),
+  );
+};
+
+describe('useExercisesListScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (useExercisesStore as unknown as jest.Mock).mockImplementation(
-      (selector: (s: unknown) => unknown) =>
-        selector({
-          exercises: [],
-          isLoading: false,
-          fetchExercises: mockFetchExercises,
-        }),
-    );
+    mockStore({});
   });
 
   it('should call fetchExercises on mount', () => {
+    // Arrange & Act
     renderHook(() => useExercisesListScreen());
 
+    // Assert
     expect(mockFetchExercises).toHaveBeenCalledTimes(1);
   });
 
   it('should return exercises and isLoading from store', () => {
+    // Arrange
     const mockExercises = [
-      {
-        id: 1,
-        name: 'Bench Press',
-        muscles: '{}',
-        equipment: 'Barbell',
-        difficulty: 'Intermediate',
-        isCustom: 0,
-        createdAt: 1000,
-        updatedAt: 1000,
-      },
+      { id: 1, name: 'Bench Press', equipmentName: 'Barbell', muscleNames: [] },
     ];
 
-    (useExercisesStore as unknown as jest.Mock).mockImplementation(
-      (selector: (s: unknown) => unknown) =>
-        selector({
-          exercises: mockExercises,
-          isLoading: true,
-          fetchExercises: mockFetchExercises,
-        }),
-    );
+    mockStore({ exercises: mockExercises, isLoading: true });
 
+    // Act
     const { result } = renderHook(() => useExercisesListScreen());
 
+    // Assert
     expect(result.current.exercises).toEqual(mockExercises);
     expect(result.current.isLoading).toBe(true);
+  });
+
+  it('should navigate to the create screen when openCreate is called', () => {
+    // Arrange
+    const { result } = renderHook(() => useExercisesListScreen());
+
+    // Act
+    act(() => {
+      result.current.openCreate();
+    });
+
+    // Assert
+    expect(useNavigation().navigate).toHaveBeenCalledWith('App', {
+      screen: 'Exercises',
+      params: { screen: 'ExerciseCreate' },
+    });
   });
 });

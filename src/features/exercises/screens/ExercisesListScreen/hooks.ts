@@ -1,21 +1,27 @@
 import { useEffect } from 'react';
 
+import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useExercisesStore } from 'src/features/exercises/store';
 
 export const useExercisesListScreen = () => {
-  const { exercises, isLoading, fetchExercises } = useExercisesStore(
-    useShallow(s => ({
-      exercises: s.exercises,
-      isLoading: s.isLoading,
-      fetchExercises: s.fetchExercises,
-    })),
+  const navigation = useNavigation();
+  const { exercises, isLoading } = useExercisesStore(
+    useShallow(state => ({ exercises: state.exercises, isLoading: state.isLoading })),
   );
+  const fetchExercises = useExercisesStore(state => state.fetchExercises);
 
   useEffect(() => {
-    fetchExercises();
+    void fetchExercises();
   }, [fetchExercises]);
 
-  return { exercises, isLoading };
+  const openCreate = (): void => {
+    navigation.navigate('App', {
+      screen: 'Exercises',
+      params: { screen: 'ExerciseCreate' },
+    });
+  };
+
+  return { exercises, isLoading, openCreate };
 };

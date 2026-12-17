@@ -36,10 +36,18 @@ jest.mock('react-native-keychain', () => ({
   resetGenericPassword: jest.fn().mockResolvedValue(true),
 }));
 
-jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), replace: jest.fn() }),
-  useRoute: () => ({ params: {} }),
-}));
+// One stable navigation object, so tests can assert on it via `useNavigation()`.
+jest.mock('@react-navigation/native', () => {
+  const navigation = { navigate: jest.fn(), goBack: jest.fn(), replace: jest.fn() };
+
+  return {
+    useNavigation: () => navigation,
+    useRoute: () => ({ params: {} }),
+    createStaticNavigation: jest.fn(() => () => null),
+    DarkTheme: { dark: true, colors: { primary: 'dark-primary' } },
+    DefaultTheme: { dark: false, colors: { primary: 'light-primary' } },
+  };
+});
 
 jest.mock('react-native-biometrics', () => ({
   default: jest.fn(() => ({

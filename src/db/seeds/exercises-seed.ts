@@ -1,6 +1,8 @@
 import { eq } from 'drizzle-orm';
 
-import { MMKV_KEYS, storage } from 'src/shared/utils/storage';
+// Deep import on purpose: the src/shared/utils barrel also exports createStyles, which pulls in
+// the theme (ThemeProvider → src/shared/utils) and would create an import cycle with src/db.
+import { MMKV_KEYS, storage } from 'src/shared/utils/mmkv-storage';
 
 import { db } from '../index';
 import {

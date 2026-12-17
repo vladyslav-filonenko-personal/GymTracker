@@ -1,3 +1,4 @@
+import { HEADER_HEIGHT } from 'src/shared/constants';
 import { createStyles } from 'src/shared/utils';
 
 export const useStyles = createStyles(
@@ -6,17 +7,10 @@ export const useStyles = createStyles(
       flex: 1,
       backgroundColor: colors.background.primary,
       paddingHorizontal: spacing.lg,
-      paddingTop: 60 + topInset,
+      paddingTop: HEADER_HEIGHT + topInset,
     },
     content: {
       flex: 1,
-    },
-    title: {
-      ...typography.heading.xl,
-      color: colors.text.primary,
-      letterSpacing: 1,
-      marginBottom: spacing.xxxl,
-      textTransform: 'uppercase' as const,
     },
     sectionHeader: {
       ...typography.label,

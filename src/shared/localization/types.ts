@@ -51,6 +51,16 @@ export interface Translations {
     required: string;
     duplicate: string;
     saveError: string;
+    loadError: string;
+    addError: string;
+    suggestions: {
+      cableFly: string;
+      nordicCurl: string;
+      goodMorning: string;
+      boxJump: string;
+      hipThrust: string;
+      arnoldPress: string;
+    };
     trackingOptions: {
       reps: string;
       time: string;
@@ -61,6 +71,9 @@ export interface Translations {
   workout: {
     title: string;
     empty: string;
+  };
+  database: {
+    error: string;
   };
   navigation: {
     workoutsTab: string;

@@ -53,11 +53,24 @@ export const en: Translations = {
     required: 'This field is required',
     duplicate: 'This name already exists',
     saveError: 'Could not save exercise. Please try again.',
+    loadError: 'Could not load exercise options.',
+    addError: 'Could not add this item. Please try again.',
+    suggestions: {
+      cableFly: 'Cable Fly',
+      nordicCurl: 'Nordic Curl',
+      goodMorning: 'Good Morning',
+      boxJump: 'Box Jump',
+      hipThrust: 'Hip Thrust',
+      arnoldPress: 'Arnold Press',
+    },
     trackingOptions: { reps: 'Reps', time: 'Time', distance: 'Distance', nothing: 'Nothing' },
   },
   workout: {
     title: 'Workouts',
     empty: 'No workouts yet',
+  },
+  database: {
+    error: 'Could not prepare the database. Please restart the app.',
   },
   navigation: {
     workoutsTab: 'Workouts',

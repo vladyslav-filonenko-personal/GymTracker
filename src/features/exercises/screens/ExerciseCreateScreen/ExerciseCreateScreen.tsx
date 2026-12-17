@@ -1,56 +1,24 @@
-import { useMemo, useState } from 'react';
-
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { StaticScreenProps, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Muscle } from 'src/db/schema';
-
+import {
+  NAME_MAX_LENGTH,
+  NO_EQUIPMENT_NAME,
+  STEP_COUNT,
+  SUGGESTION_KEYS,
+  WIZARD_STEPS,
+} from './constants';
 import { useExerciseCreateScreen } from './hooks';
 import { useStyles } from './styles';
 
-type WizardStep = 0 | 1 | 2 | 3 | 4 | 5;
-
-const STEP_COUNT = 6;
-const SUGGESTIONS = [
-  'Cable Fly',
-  'Nordic Curl',
-  'Good Morning',
-  'Box Jump',
-  'Hip Thrust',
-  'Arnold Press',
-];
-
-type ExerciseCreateScreenProps = StaticScreenProps<{
-  onCancel: () => void;
-  onSuccess: () => void;
-  id: string;
-}>;
-
-export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
+export const ExerciseCreateScreen = () => {
   const { t } = useTranslation();
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
-  const { styles } = useStyles({ topInset, bottomInset });
-  const state = useExerciseCreateScreen(route.params.onSuccess);
-  const [step, setStep] = useState<WizardStep>(0);
-  const [isNameFocused, setIsNameFocused] = useState(false);
+  const { styles, colors } = useStyles({ topInset, bottomInset });
+  const state = useExerciseCreateScreen();
 
-  const selectedDiscipline = state.disciplines.find(item => item.id === state.draft.disciplineId);
-  const selectedEquipment = state.equipment.find(item => item.id === state.draft.equipmentId);
-  const selectedTrackingMetric = state.trackingMetrics.find(
-    item => item.id === state.draft.trackingMetricId,
-  );
-  const selectedMuscles = state.muscles.filter(item => state.draft.muscleIds.includes(item.id));
-  const mainMuscles = useMemo(
-    () => state.muscles.filter(item => item.parentId === null),
-    [state.muscles],
-  );
-  const childMuscles = useMemo(
-    () => state.muscles.filter(item => item.parentId !== null),
-    [state.muscles],
-  );
   const stepLabels = [
     t('exercises.steps.name'),
     t('exercises.steps.discipline'),
@@ -59,52 +27,6 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
     t('exercises.steps.tracking'),
     t('exercises.steps.review'),
   ];
-
-  const canContinue = (): boolean => {
-    if (step === 0) return state.draft.name.trim().length > 0;
-
-    if (step === 1) return state.draft.disciplineId !== null;
-
-    if (step === 3) return state.draft.equipmentId !== null;
-
-    if (step === 4) return state.draft.trackingMetricId !== null;
-
-    return true;
-  };
-
-  const testRoute = useRoute(); // Grab the route context here instead of prop-drilling
-
-  if (testRoute.name === 'ExerciseCreate') {
-    return <Text>Bio for {testRoute.params.id}</Text>;
-  }
-
-  const goNext = (): void => {
-    if (!canContinue()) {
-      return;
-    }
-
-    setStep(current => (current < STEP_COUNT - 1 ? ((current + 1) as WizardStep) : current));
-  };
-
-  const goBack = (): void => {
-    if (step === 0) {
-      route.params.onCancel();
-      return;
-    }
-
-    setStep(current => (current - 1) as WizardStep);
-  };
-
-  const toggleMuscleGroup = (muscle: Muscle): void => {
-    state.toggleMuscle(muscle.id);
-    const children = childMuscles.filter(item => item.parentId === muscle.id);
-
-    children.forEach(child => {
-      if (state.draft.muscleIds.includes(muscle.id) && state.draft.muscleIds.includes(child.id)) {
-        state.toggleMuscle(child.id);
-      }
-    });
-  };
 
   const renderSelectionCard = (
     label: string,
@@ -139,28 +61,28 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
 
       <TextInput
         autoFocus
-        maxLength={48}
-        onBlur={() => setIsNameFocused(false)}
-        onChangeText={name => state.setDraft(current => ({ ...current, name }))}
-        onFocus={() => setIsNameFocused(true)}
+        maxLength={NAME_MAX_LENGTH}
+        onBlur={() => state.setIsNameFocused(false)}
+        onChangeText={state.setName}
+        onFocus={() => state.setIsNameFocused(true)}
         placeholder={t('exercises.nameHint')}
-        placeholderTextColor={styles.description.color}
-        style={[styles.input, isNameFocused && styles.inputFocused]}
+        placeholderTextColor={colors.text.secondary}
+        style={[styles.input, state.isNameFocused && styles.inputFocused]}
         value={state.draft.name}
       />
 
-      <Text style={styles.counter}>{state.draft.name.length}/48</Text>
+      <Text style={styles.counter}>{`${state.draft.name.length}/${NAME_MAX_LENGTH}`}</Text>
 
       <Text style={styles.sectionLabel}>{t('exercises.quickSuggestions')}</Text>
 
       <View style={styles.chipRow}>
-        {SUGGESTIONS.map(suggestion => (
+        {SUGGESTION_KEYS.map(key => (
           <Pressable
-            key={suggestion}
-            onPress={() => state.setDraft(current => ({ ...current, name: suggestion }))}
+            key={key}
+            onPress={() => state.setName(t(`exercises.suggestions.${key}`))}
             style={styles.chip}
           >
-            <Text style={styles.chipText}>{suggestion}</Text>
+            <Text style={styles.chipText}>{t(`exercises.suggestions.${key}`)}</Text>
           </Pressable>
         ))}
       </View>
@@ -175,8 +97,8 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
 
       <View style={styles.selectionList}>
         {state.disciplines.map(item =>
-          renderSelectionCard(item.name, selectedDiscipline?.id === item.id, () =>
-            state.setDraft(current => ({ ...current, disciplineId: item.id })),
+          renderSelectionCard(item.name, state.selectedDiscipline?.id === item.id, () =>
+            state.selectDiscipline(item.id),
           ),
         )}
       </View>
@@ -185,7 +107,7 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
         <TextInput
           onChangeText={state.setNewDiscipline}
           placeholder={t('exercises.addNew')}
-          placeholderTextColor={styles.description.color}
+          placeholderTextColor={colors.text.secondary}
           style={[styles.input, styles.addInput]}
           value={state.newDiscipline}
         />
@@ -204,8 +126,12 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
       <Text style={styles.description}>{t('exercises.musclesDescription')}</Text>
 
       <View style={styles.chipRow}>
-        {mainMuscles.map(item => (
-          <Pressable key={item.id} onPress={() => toggleMuscleGroup(item)} style={styles.chip}>
+        {state.mainMuscles.map(item => (
+          <Pressable
+            key={item.id}
+            onPress={() => state.toggleMuscleGroup(item.id)}
+            style={styles.chip}
+          >
             <Text style={styles.chipText}>{item.name}</Text>
           </Pressable>
         ))}
@@ -223,7 +149,7 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
       </View>
 
       {state.draft.muscleIds.length > 0 ? (
-        <Pressable onPress={() => state.setDraft(current => ({ ...current, muscleIds: [] }))}>
+        <Pressable onPress={state.clearMuscles}>
           <Text style={styles.clear}>{t('exercises.clearSelection')}</Text>
         </Pressable>
       ) : null}
@@ -239,9 +165,9 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
       <View style={styles.selectionList}>
         {state.equipment.map(item =>
           renderSelectionCard(
-            item.name === 'No equipment' ? t('exercises.noneEquipment') : item.name,
-            selectedEquipment?.id === item.id,
-            () => state.setDraft(current => ({ ...current, equipmentId: item.id })),
+            item.name === NO_EQUIPMENT_NAME ? t('exercises.noneEquipment') : item.name,
+            state.selectedEquipment?.id === item.id,
+            () => state.selectEquipment(item.id),
           ),
         )}
       </View>
@@ -250,7 +176,7 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
         <TextInput
           onChangeText={state.setNewEquipment}
           placeholder={t('exercises.addNew')}
-          placeholderTextColor={styles.description.color}
+          placeholderTextColor={colors.text.secondary}
           style={[styles.input, styles.addInput]}
           value={state.newEquipment}
         />
@@ -273,7 +199,7 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
           renderSelectionCard(
             t(`exercises.trackingOptions.${metric.name}`, { defaultValue: metric.name }),
             state.draft.trackingMetricId === metric.id,
-            () => state.setDraft(current => ({ ...current, trackingMetricId: metric.id })),
+            () => state.selectTrackingMetric(metric.id),
           ),
         )}
       </View>
@@ -294,15 +220,15 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
         <View style={styles.reviewGroup}>
           <Text style={styles.reviewLabel}>{t('exercises.discipline')}</Text>
 
-          <Text style={styles.reviewText}>{selectedDiscipline?.name}</Text>
+          <Text style={styles.reviewText}>{state.selectedDiscipline?.name}</Text>
         </View>
 
         <View style={styles.reviewGroup}>
           <Text style={styles.reviewLabel}>{t('exercises.muscles')}</Text>
 
           <Text style={styles.reviewText}>
-            {selectedMuscles.length > 0
-              ? selectedMuscles.map(item => item.name).join(', ')
+            {state.selectedMuscles.length > 0
+              ? state.selectedMuscles.map(item => item.name).join(', ')
               : t('exercises.noSelection')}
           </Text>
         </View>
@@ -310,16 +236,16 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
         <View style={styles.reviewGroup}>
           <Text style={styles.reviewLabel}>{t('exercises.equipment')}</Text>
 
-          <Text style={styles.reviewText}>{selectedEquipment?.name}</Text>
+          <Text style={styles.reviewText}>{state.selectedEquipment?.name}</Text>
         </View>
 
         <View style={styles.reviewGroup}>
           <Text style={styles.reviewLabel}>{t('exercises.tracking')}</Text>
 
           <Text style={styles.reviewText}>
-            {selectedTrackingMetric
-              ? t(`exercises.trackingOptions.${selectedTrackingMetric.name}`, {
-                  defaultValue: selectedTrackingMetric.name,
+            {state.selectedTrackingMetric
+              ? t(`exercises.trackingOptions.${state.selectedTrackingMetric.name}`, {
+                  defaultValue: state.selectedTrackingMetric.name,
                 })
               : t('exercises.noSelection')}
           </Text>
@@ -329,20 +255,22 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
   );
 
   const renderStep = () => {
-    if (step === 0) return renderNameStep();
+    if (state.step === WIZARD_STEPS.NAME) return renderNameStep();
 
-    if (step === 1) return renderDisciplineStep();
+    if (state.step === WIZARD_STEPS.DISCIPLINE) return renderDisciplineStep();
 
-    if (step === 2) return renderMusclesStep();
+    if (state.step === WIZARD_STEPS.MUSCLES) return renderMusclesStep();
 
-    if (step === 3) return renderEquipmentStep();
+    if (state.step === WIZARD_STEPS.EQUIPMENT) return renderEquipmentStep();
 
-    if (step === 4) return renderTrackingStep();
+    if (state.step === WIZARD_STEPS.TRACKING) return renderTrackingStep();
 
     return renderReviewStep();
   };
 
   if (state.isLoading) return <View style={styles.container} />;
+
+  const isSubmitDisabled = !state.canContinue || state.isSaving;
 
   return (
     <View style={styles.container}>
@@ -350,7 +278,7 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
         <View style={styles.topBar}>
           <Pressable
             accessibilityLabel={t('exercises.back')}
-            onPress={goBack}
+            onPress={state.goBack}
             style={styles.backButton}
           >
             <Text style={styles.backText}>{'<'}</Text>
@@ -360,7 +288,7 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
             <Text style={styles.title}>{t('exercises.createTitle')}</Text>
 
             <Text style={styles.stepText}>
-              {t('exercises.stepOf', { current: step + 1, total: STEP_COUNT })}
+              {t('exercises.stepOf', { current: state.step + 1, total: STEP_COUNT })}
             </Text>
           </View>
         </View>
@@ -369,14 +297,17 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
           {stepLabels.map((label, index) => (
             <View
               key={label}
-              style={[styles.progressTrack, index <= step && styles.progressActive]}
+              style={[styles.progressTrack, index <= state.step && styles.progressActive]}
             />
           ))}
         </View>
 
         <View style={styles.stepLabels}>
           {stepLabels.map((label, index) => (
-            <Text key={label} style={[styles.stepLabel, index <= step && styles.stepLabelActive]}>
+            <Text
+              key={label}
+              style={[styles.stepLabel, index <= state.step && styles.stepLabelActive]}
+            >
               {label}
             </Text>
           ))}
@@ -390,15 +321,12 @@ export const ExerciseCreateScreen = ({ route }: ExerciseCreateScreenProps) => {
 
         <View style={styles.footer}>
           <Pressable
-            disabled={!canContinue() || state.isSaving}
-            onPress={() => (step === STEP_COUNT - 1 ? void state.save() : goNext())}
-            style={[
-              styles.continueButton,
-              (!canContinue() || state.isSaving) && styles.continueButtonDisabled,
-            ]}
+            disabled={isSubmitDisabled}
+            onPress={state.submit}
+            style={[styles.continueButton, isSubmitDisabled && styles.continueButtonDisabled]}
           >
             <Text style={styles.continueText}>
-              {step === STEP_COUNT - 1 ? t('exercises.saveExercise') : `${t('exercises.continue')}`}
+              {state.isLastStep ? t('exercises.saveExercise') : t('exercises.continue')}
             </Text>
           </Pressable>
         </View>

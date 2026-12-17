@@ -23,3 +23,8 @@ export const exercises = sqliteTable('exercises', {
 
 export type Exercise = typeof exercises.$inferSelect;
 export type NewExercise = typeof exercises.$inferInsert;
+
+export interface ExerciseWithDetails extends Exercise {
+  equipmentName: string;
+  muscleNames: string[];
+}

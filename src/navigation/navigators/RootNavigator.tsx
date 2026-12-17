@@ -1,13 +1,13 @@
 import { createStaticNavigation, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { useAuthStore } from '../../features/auth';
-import { useTheme } from '../../shared/theme';
+import { useAuthStore } from 'src/features/auth';
+import { useTheme } from 'src/shared/theme';
+
 import { AppTabsNavigator } from './AppTabsNavigator';
 import { AuthNavigator } from './AuthNavigator';
 
 const useIsAuthenticated = () => useAuthStore(state => state.isAuthenticated);
-
 const useIsNotAuthenticated = () => useAuthStore(state => !state.isAuthenticated);
 
 export const RootStack = createNativeStackNavigator({
@@ -26,10 +26,15 @@ export const RootStack = createNativeStackNavigator({
   },
 });
 
-export const StaticRootNavigator = createStaticNavigation(RootStack);
+const StaticRootNavigator = createStaticNavigation(RootStack);
 
 export const RootNavigator = () => {
-  const { theme } = useTheme();
+  const { theme, colors } = useTheme();
+  const baseTheme = theme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...baseTheme,
+    colors: { ...baseTheme.colors, primary: colors.accent.primary },
+  };
 
-  return <StaticRootNavigator theme={theme === 'dark' ? DarkTheme : DefaultTheme} />;
+  return <StaticRootNavigator theme={navigationTheme} />;
 };

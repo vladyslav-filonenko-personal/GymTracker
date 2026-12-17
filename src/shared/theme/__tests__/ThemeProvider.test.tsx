@@ -1,36 +1,31 @@
-import React from 'react';
+import { useContext } from 'react';
+import type { ReactNode } from 'react';
 
 import { act, renderHook } from '@testing-library/react-native';
 
-import { storage } from 'src/shared/utils';
+import { MMKV_KEYS, storage } from 'src/shared/utils';
 
 import { darkColors, lightColors } from '../colors';
 import { ThemeContext, ThemeProvider } from '../ThemeProvider';
 
-jest.mock('react-native-mmkv', () => ({
-  MMKV: jest.fn(() => ({
-    set: jest.fn(),
-    getString: jest.fn(),
-    getBoolean: jest.fn(),
-    delete: jest.fn(),
-  })),
-}));
-
-const wrapper = ({ children }: { children: React.ReactNode }) => (
+const wrapper = ({ children }: { children: ReactNode }) => (
   <ThemeProvider>{children}</ThemeProvider>
 );
+
+const renderTheme = () => renderHook(() => useContext(ThemeContext), { wrapper });
 
 describe('ThemeProvider', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    storage.delete(MMKV_KEYS.THEME);
   });
 
   it('should default to dark theme when no value is stored', () => {
     // Arrange
-    (storage.getString as jest.Mock).mockReturnValue(undefined);
+    // nothing stored
 
     // Act
-    const { result } = renderHook(() => React.useContext(ThemeContext), { wrapper });
+    const { result } = renderTheme();
 
     // Assert
     expect(result.current.theme).toBe('dark');
@@ -39,10 +34,10 @@ describe('ThemeProvider', () => {
 
   it('should restore the light theme when stored value is "light"', () => {
     // Arrange
-    (storage.getString as jest.Mock).mockReturnValue('light');
+    storage.set(MMKV_KEYS.THEME, 'light');
 
     // Act
-    const { result } = renderHook(() => React.useContext(ThemeContext), { wrapper });
+    const { result } = renderTheme();
 
     // Assert
     expect(result.current.theme).toBe('light');
@@ -51,10 +46,10 @@ describe('ThemeProvider', () => {
 
   it('should default to dark theme when the stored value is invalid', () => {
     // Arrange
-    (storage.getString as jest.Mock).mockReturnValue('not-a-theme');
+    storage.set(MMKV_KEYS.THEME, 'not-a-theme');
 
     // Act
-    const { result } = renderHook(() => React.useContext(ThemeContext), { wrapper });
+    const { result } = renderTheme();
 
     // Assert
     expect(result.current.theme).toBe('dark');
@@ -62,8 +57,8 @@ describe('ThemeProvider', () => {
 
   it('should persist the new theme and update context value when setTheme is called', () => {
     // Arrange
-    (storage.getString as jest.Mock).mockReturnValue('dark');
-    const { result } = renderHook(() => React.useContext(ThemeContext), { wrapper });
+    storage.set(MMKV_KEYS.THEME, 'dark');
+    const { result } = renderTheme();
 
     // Act
     act(() => {
@@ -71,7 +66,7 @@ describe('ThemeProvider', () => {
     });
 
     // Assert
-    expect(storage.set).toHaveBeenCalledWith('theme', 'light');
+    expect(storage.getString(MMKV_KEYS.THEME)).toBe('light');
     expect(result.current.theme).toBe('light');
     expect(result.current.colors).toEqual(lightColors);
   });

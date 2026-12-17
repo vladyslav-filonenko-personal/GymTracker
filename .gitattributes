@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.bat -text
+*.cmd -text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.keystore binary

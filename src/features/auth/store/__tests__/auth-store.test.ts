@@ -17,7 +17,12 @@ jest.mock('src/shared/utils/hash-pin', () => ({
 describe('useAuthStore', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    useAuthStore.setState({ isAuthenticated: false, isLoading: false, authStep: 'create' });
+    useAuthStore.setState({
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+      authStep: 'create',
+    });
   });
 
   describe('setAuthStep', () => {
@@ -77,6 +82,7 @@ describe('useAuthStore', () => {
       expect(state.authStep).toBe('create');
       expect(state.isAuthenticated).toBe(false);
       expect(state.isLoading).toBe(false);
+      expect(state.error).toBe('keychain error');
     });
   });
 
@@ -87,12 +93,29 @@ describe('useAuthStore', () => {
       (keychainUtils.savePinHash as jest.Mock).mockResolvedValue(undefined);
 
       // Act
-      await useAuthStore.getState().setupPin('1234');
+      const result = await useAuthStore.getState().setupPin('1234');
 
       // Assert
+      expect(result).toBe(true);
       expect(hashPin).toHaveBeenCalledWith('1234');
       expect(keychainUtils.savePinHash).toHaveBeenCalledWith('hashed_value');
       expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    });
+
+    it('should return false, stay unauthenticated and set error when saving fails', async () => {
+      // Arrange
+      (hashPin as jest.Mock).mockReturnValue('hashed_value');
+      (keychainUtils.savePinHash as jest.Mock).mockRejectedValue(new Error('save failed'));
+
+      // Act
+      const result = await useAuthStore.getState().setupPin('1234');
+
+      // Assert
+      const state = useAuthStore.getState();
+
+      expect(result).toBe(false);
+      expect(state.isAuthenticated).toBe(false);
+      expect(state.error).toBe('save failed');
     });
   });
 
@@ -133,6 +156,20 @@ describe('useAuthStore', () => {
       // Assert
       expect(result).toBe(false);
       expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    });
+  });
+
+  describe('verifyPin errors', () => {
+    it('should return false and set "Unknown error" when reading the hash throws a non-Error', async () => {
+      // Arrange
+      (keychainUtils.getPinHash as jest.Mock).mockRejectedValue('boom');
+
+      // Act
+      const result = await useAuthStore.getState().verifyPin('1234');
+
+      // Assert
+      expect(result).toBe(false);
+      expect(useAuthStore.getState().error).toBe('Unknown error');
     });
   });
 

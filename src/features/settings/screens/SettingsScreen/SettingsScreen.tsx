@@ -1,33 +1,19 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useTheme } from 'src/shared/theme';
+import { Header } from 'src/shared/components';
 
-import { Header } from '../../../../shared/components/Header';
+import { useThemeToggle } from './hooks';
 import { useStyles } from './styles';
 
 export const SettingsScreen = () => {
   const { t } = useTranslation();
-  const { setTheme } = useTheme();
   const { top: topInset } = useSafeAreaInsets();
-
   const { styles, isDark } = useStyles({ topInset });
-
-  const thumbOffset = useSharedValue(isDark ? 0 : 20);
-
-  const thumbAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: thumbOffset.value }],
-  }));
-
-  const handleToggle = () => {
-    const newTheme = isDark ? 'light' : 'dark';
-
-    thumbOffset.value = withTiming(newTheme === 'dark' ? 0 : 20, { duration: 200 });
-    setTheme(newTheme);
-  };
+  const { thumbAnimatedStyle, toggleTheme } = useThemeToggle(isDark);
 
   return (
     <View style={styles.container}>
@@ -39,7 +25,7 @@ export const SettingsScreen = () => {
         <View style={styles.row}>
           <Text style={styles.rowLabel}>{t('settings.darkMode')}</Text>
 
-          <Pressable testID="theme-toggle" onPress={handleToggle} style={styles.toggle}>
+          <Pressable testID="theme-toggle" onPress={toggleTheme} style={styles.toggle}>
             <Animated.View style={[styles.toggleThumb, thumbAnimatedStyle]} />
           </Pressable>
         </View>

@@ -8,13 +8,6 @@ export const useStyles = createStyles(
       paddingHorizontal: spacing.lg,
       paddingTop: spacing.lg + topInset,
     },
-    header: {
-      ...typography.heading.xl,
-      color: colors.text.primary,
-      letterSpacing: 1,
-      marginBottom: spacing.xxxl,
-      textTransform: 'uppercase' as const,
-    },
     emptyContainer: {
       flex: 1,
       alignItems: 'center' as const,

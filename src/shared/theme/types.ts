@@ -1,5 +1,9 @@
 import type { TextStyle } from 'react-native';
 
+import type { THEMES } from 'src/shared/constants';
+
+export type ThemeName = (typeof THEMES)[number];
+
 export interface Colors {
   background: {
     primary: string;
@@ -10,6 +14,7 @@ export interface Colors {
   accent: {
     primary: string;
     secondary: string;
+    secondaryLight: string;
   };
   text: {
     primary: string;
@@ -64,13 +69,17 @@ export interface Typography {
     lg: TypographyToken;
     md: TypographyToken;
     sm: TypographyToken;
+    smHeavy: TypographyToken; // 20/800 — selectable options, primary button text
   };
   body: {
     lg: TypographyToken;
     md: TypographyToken;
+    mdStrong: TypographyToken; // 16/600 — chips, compact titles
+    mdBold: TypographyToken; // 16/700 — emphasised values
     sm: TypographyToken;
   };
   caption: TypographyToken; // 12/400 — metadata, fine print
+  captionBold: TypographyToken; // 12/700 — progress step labels
   label: TypographyToken; // 12/600 — section headers, uppercase UI labels
   display: {
     sm: TypographyToken; // 20/700 — brand/logo text
@@ -83,6 +92,6 @@ export interface Theme {
   spacing: Spacing;
   radius: Radius;
   typography: Typography;
-  theme: 'dark' | 'light';
-  setTheme: (theme: 'dark' | 'light') => void;
+  theme: ThemeName;
+  setTheme: (theme: ThemeName) => void;
 }

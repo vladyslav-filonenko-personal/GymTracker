@@ -1,11 +1,10 @@
-import React from 'react';
-
 import { Text, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Header } from '../../../../shared/components/Header';
+import { Header } from 'src/shared/components';
+
 import { useStyles } from './styles';
 
 export const WorkoutListScreen = () => {

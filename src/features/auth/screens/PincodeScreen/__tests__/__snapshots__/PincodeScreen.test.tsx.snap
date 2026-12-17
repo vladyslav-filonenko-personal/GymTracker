@@ -60,6 +60,28 @@ exports[`PincodeScreen should match the snapshot 1`] = `
     </Text>
   </View>
   <View
+    collapsable={false}
+    jestAnimatedProps={
+      {
+        "value": {},
+      }
+    }
+    jestAnimatedStyle={
+      {
+        "value": {},
+      }
+    }
+    jestInlineStyle={
+      [
+        {
+          "flexDirection": "row",
+          "gap": 12,
+          "justifyContent": "center",
+          "marginBottom": 48,
+        },
+        {},
+      ]
+    }
     style={
       [
         {
@@ -68,17 +90,33 @@ exports[`PincodeScreen should match the snapshot 1`] = `
           "justifyContent": "center",
           "marginBottom": 48,
         },
-        {
-          "transform": [
-            {
-              "translateX": 0,
-            },
-          ],
-        },
+        {},
       ]
     }
   >
     <View
+      collapsable={false}
+      jestAnimatedProps={
+        {
+          "value": {},
+        }
+      }
+      jestAnimatedStyle={
+        {
+          "value": {},
+        }
+      }
+      jestInlineStyle={
+        [
+          {
+            "borderRadius": 9999,
+            "borderWidth": 2,
+            "height": 16,
+            "width": 16,
+          },
+          {},
+        ]
+      }
       style={
         [
           {
@@ -87,14 +125,33 @@ exports[`PincodeScreen should match the snapshot 1`] = `
             "height": 16,
             "width": 16,
           },
-          {
-            "backgroundColor": undefined,
-            "borderColor": undefined,
-          },
+          {},
         ]
       }
     />
     <View
+      collapsable={false}
+      jestAnimatedProps={
+        {
+          "value": {},
+        }
+      }
+      jestAnimatedStyle={
+        {
+          "value": {},
+        }
+      }
+      jestInlineStyle={
+        [
+          {
+            "borderRadius": 9999,
+            "borderWidth": 2,
+            "height": 16,
+            "width": 16,
+          },
+          {},
+        ]
+      }
       style={
         [
           {
@@ -103,14 +160,33 @@ exports[`PincodeScreen should match the snapshot 1`] = `
             "height": 16,
             "width": 16,
           },
-          {
-            "backgroundColor": undefined,
-            "borderColor": undefined,
-          },
+          {},
         ]
       }
     />
     <View
+      collapsable={false}
+      jestAnimatedProps={
+        {
+          "value": {},
+        }
+      }
+      jestAnimatedStyle={
+        {
+          "value": {},
+        }
+      }
+      jestInlineStyle={
+        [
+          {
+            "borderRadius": 9999,
+            "borderWidth": 2,
+            "height": 16,
+            "width": 16,
+          },
+          {},
+        ]
+      }
       style={
         [
           {
@@ -119,14 +195,33 @@ exports[`PincodeScreen should match the snapshot 1`] = `
             "height": 16,
             "width": 16,
           },
-          {
-            "backgroundColor": undefined,
-            "borderColor": undefined,
-          },
+          {},
         ]
       }
     />
     <View
+      collapsable={false}
+      jestAnimatedProps={
+        {
+          "value": {},
+        }
+      }
+      jestAnimatedStyle={
+        {
+          "value": {},
+        }
+      }
+      jestInlineStyle={
+        [
+          {
+            "borderRadius": 9999,
+            "borderWidth": 2,
+            "height": 16,
+            "width": 16,
+          },
+          {},
+        ]
+      }
       style={
         [
           {
@@ -135,10 +230,7 @@ exports[`PincodeScreen should match the snapshot 1`] = `
             "height": 16,
             "width": 16,
           },
-          {
-            "backgroundColor": undefined,
-            "borderColor": undefined,
-          },
+          {},
         ]
       }
     />

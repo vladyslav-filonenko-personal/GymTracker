@@ -1,0 +1,19 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`DatabaseGate should match the snapshot while loading 1`] = `
+<View
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "#0C0C0E",
+      "flex": 1,
+      "justifyContent": "center",
+      "paddingHorizontal": 16,
+    }
+  }
+>
+  <ActivityIndicator
+    color="#C8FF00"
+  />
+</View>
+`;
