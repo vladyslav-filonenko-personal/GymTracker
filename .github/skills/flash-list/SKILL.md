@@ -9,14 +9,13 @@ description: 'FlashList v2 patterns for React Native. Use when implementing any 
 Use this skill when implementing a list in a React Native application, migrating a `FlatList` to `FlashList`, or upgrading from FlashList v1 to v2. 
 
 ## Prerequisites
-- Verify in `package.json` that `@shopify/flash-list` is at version `^2.0.0` or higher.
-- Ensure the project is using React Native's New Architecture, as FlashList v2 requires it.
+- The project uses `@shopify/flash-list@^2` on the New Architecture — v2 APIs apply, v1 patterns do not.
 
 ## Workflow
 Follow these steps strictly when building or migrating a list:
 
 1. **Import Component:** Use `import { FlashList } from "@shopify/flash-list";`.
-2. **Consult Reference:** Read `flashlist_reference.md` for v2 syntax changes, deprecated props, ref typing, and masonry layout rules.
+2. **Consult Reference:** Read `flash-list-reference.md` for v2 syntax changes, deprecated props, ref typing, and masonry layout rules.
 3. **Assign Core Props:** 
     - Map the `data`, `renderItem`, and `keyExtractor` props just like a standard `FlatList`.
     - **CRITICAL:** Do NOT use `estimatedItemSize`, `estimatedListSize`, or `estimatedFirstItemOffset`. FlashList v2 handles sizing automatically.

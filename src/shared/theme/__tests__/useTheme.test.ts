@@ -1,4 +1,5 @@
-import React from 'react';
+import { createElement } from 'react';
+import type { ReactNode } from 'react';
 
 import { renderHook } from '@testing-library/react-native';
 
@@ -33,8 +34,8 @@ describe('useTheme', () => {
       theme: 'light' as const,
       setTheme: customSetTheme,
     };
-    const wrapper = ({ children }: { children: React.ReactNode }) =>
-      React.createElement(ThemeContext.Provider, { value: customValue }, children);
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(ThemeContext.Provider, { value: customValue }, children);
 
     // Act
     const { result } = renderHook(() => useTheme(), { wrapper });

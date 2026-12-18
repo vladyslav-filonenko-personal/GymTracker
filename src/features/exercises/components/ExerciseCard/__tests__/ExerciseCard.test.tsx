@@ -5,49 +5,56 @@ import { ExerciseCard } from '../ExerciseCard';
 describe('ExerciseCard', () => {
   const defaultProps = {
     name: 'Barbell Bench Press',
-    muscles: JSON.stringify(['CHEST', 'ARMS']),
+    muscles: ['Upper Chest', 'Triceps'],
     equipment: 'Barbell',
   };
 
   it('should render the exercise name', () => {
+    // Arrange & Act
     render(<ExerciseCard {...defaultProps} />);
 
+    // Assert
     expect(screen.getByText('Barbell Bench Press')).toBeTruthy();
   });
 
-  it('should render muscles parsed from JSON array', () => {
+  it('should render muscles joined by comma', () => {
+    // Arrange & Act
     render(<ExerciseCard {...defaultProps} />);
 
-    expect(screen.getByText('CHEST, ARMS')).toBeTruthy();
+    // Assert
+    expect(screen.getByText('Upper Chest, Triceps')).toBeTruthy();
   });
 
   it('should render equipment', () => {
+    // Arrange & Act
     render(<ExerciseCard {...defaultProps} />);
 
+    // Assert
     expect(screen.getByText('Barbell')).toBeTruthy();
   });
 
-  it('should handle multiple muscles joined by comma', () => {
-    render(<ExerciseCard {...defaultProps} muscles={JSON.stringify(['LEGS', 'BACK', 'CORE'])} />);
+  it('should not render a muscles line when the list is empty', () => {
+    // Arrange & Act
+    render(<ExerciseCard {...defaultProps} muscles={[]} />);
 
-    expect(screen.getByText('LEGS, BACK, CORE')).toBeTruthy();
-  });
-
-  it('should render nothing for muscles when null', () => {
-    render(<ExerciseCard {...defaultProps} muscles={null} />);
-
+    // Assert
+    expect(screen.queryByText(/,/)).toBeNull();
     expect(screen.getByText('Barbell Bench Press')).toBeTruthy();
   });
 
-  it('should handle malformed muscles JSON gracefully', () => {
-    render(<ExerciseCard {...defaultProps} muscles="invalid json" />);
+  it('should not render an equipment line when equipment is empty', () => {
+    // Arrange & Act
+    render(<ExerciseCard {...defaultProps} equipment="" />);
 
-    expect(screen.getByText('Barbell Bench Press')).toBeTruthy();
+    // Assert
+    expect(screen.queryByText('Barbell')).toBeNull();
   });
 
   it('should match snapshot', () => {
+    // Arrange & Act
     const { toJSON } = render(<ExerciseCard {...defaultProps} />);
 
+    // Assert
     expect(toJSON()).toMatchSnapshot();
   });
 });

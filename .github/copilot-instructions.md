@@ -1,10 +1,12 @@
 # GymTracker — Global Project Context
 
 ## What This App Is
+
 GymTracker is a **React Native 0.84.1** (React 19, TypeScript strict) MVP for tracking personal gym workouts.
 It is **local-only, single-user, no backend**.
 
 ## MVP Features
+
 1. **Auth** — Biometric (Face ID / Touch ID) with PIN as fallback
 2. **Workout Logging** — Create workouts, add exercises, log sets/reps/weight
 3. **Workout Process** — Launch workout, track sets/reps/weight, mark exercises as complete
@@ -12,21 +14,23 @@ It is **local-only, single-user, no backend**.
 5. **Settings** — Enable/disable biometrics, choose theme (dark / light / system)
 
 ## Tech Stack
-| Concern | Library |
-|---|---|
-| Framework | React Native 0.84.1, React 19, TypeScript strict |
-| Navigation | React Navigation v7 (native-stack, bottom-tabs) |
-| State | Zustand |
-| Key-Value Store | react-native-mmkv |
-| Secure Storage | react-native-keychain |
-| Database | @op-engineering/op-sqlite + drizzle-orm |
-| Biometrics | react-native-biometrics |
-| Icons | react-native-svg |
-| Animations | react-native-reanimated v4 |
-| Localization | i18next + react-i18next |
-| Testing | Jest, @testing-library/react-native, jest-extended |
+
+| Concern         | Library                                            |
+| --------------- | -------------------------------------------------- |
+| Framework       | React Native 0.84.1, React 19, TypeScript strict   |
+| Navigation      | React Navigation v7 (native-stack, bottom-tabs)    |
+| State           | Zustand                                            |
+| Key-Value Store | react-native-mmkv                                  |
+| Secure Storage  | react-native-keychain                              |
+| Database        | @op-engineering/op-sqlite + drizzle-orm            |
+| Biometrics      | react-native-biometrics                            |
+| Icons           | react-native-svg                                   |
+| Animations      | react-native-reanimated v4                         |
+| Localization    | i18next + react-i18next                            |
+| Testing         | Jest, @testing-library/react-native, jest-extended |
 
 ## Project Folder Structure
+
 ```
 src/
   features/
@@ -50,13 +54,32 @@ src/
 ```
 
 ## Non-Negotiable Rules
+
 - TypeScript strict — zero `any`, zero `ts-ignore` without comment
-- Named exports only — no default exports
+- Named exports only, on the declaration line — no `export default`
+- Arrow functions only — no `function` declarations
 - No hardcoded colors, spacing, font sizes, or font weights — always use theme tokens
 - Styles live in `styles.ts` using `createStyles` from `src/shared/utils`; components import `useStyles` from `./styles`
-- only call `useTheme()` when you need `setTheme` or other non-style theme actions
+- Only call `useTheme()` when you need `setTheme` or other non-style theme actions
 - Never override `fontSize` or `fontWeight` after spreading a typography token — add a new token to `tokens.ts`
 - Screens are thin — logic belongs in custom hooks
-- All DB access through repositories — never raw Drizzle in components
+- All DB access through repositories — never raw Drizzle outside `src/db/`
 - Every file that contains logic must have a corresponding test file
-- **Promotion Rule:** start everything inside the component folder; promote up only when a second consumer appears — used by 2+ components in the same feature → `src/features/<name>/hooks|utils|constants/`; used by 2+ features → `src/shared/hooks|utils|constants/`
+- **Promotion Rule:** start everything inside the component folder; promote up only when a second consumer appears (2+ components in a feature → `src/features/<name>/`; 2+ features → `src/shared/`)
+
+## Code Style
+
+Prettier (`yarn format`) owns formatting and import order — write formatter-friendly code and don't fight it.
+
+| Thing | Convention | Example |
+| --- | --- | --- |
+| Components, screens | PascalCase (+ `Screen` suffix) | `WorkoutCard`, `WorkoutListScreen` |
+| Hooks | camelCase with `use` prefix | `useWorkoutForm` |
+| Utilities | camelCase | `formatWeight` |
+| Constants | SCREAMING_SNAKE_CASE | `MAX_SETS` |
+| Component/screen files | PascalCase | `WorkoutCard.tsx` |
+| Other files, SVG icons | kebab-case | `format-weight.ts`, `arrow-right.svg` |
+| Files inside a component folder | lowercase single word | `styles.ts`, `hooks.ts` |
+| Tests | `__tests__/<name>.test.ts(x)` | `WorkoutCard.test.tsx` |
+
+Never `import React from 'react'` — import only named APIs (`import { useState } from 'react'`) and types (`import type { ReactNode } from 'react'`).

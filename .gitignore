@@ -79,3 +79,8 @@ design
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Claude Code (personal, not shared)
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/AC/

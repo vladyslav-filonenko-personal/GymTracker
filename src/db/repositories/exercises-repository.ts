@@ -1,12 +1,36 @@
 import { desc, eq } from 'drizzle-orm';
 
 import { db } from '../index';
-import { exerciseMuscles, exercises } from '../schema';
-import type { Exercise, NewExercise } from '../schema';
+import { equipment, exerciseMuscles, exercises, muscles } from '../schema';
+import type { Exercise, ExerciseWithDetails, NewExercise } from '../schema';
 
 export const exercisesRepository = {
   findAll: (): Promise<Exercise[]> =>
     db.select().from(exercises).orderBy(desc(exercises.createdAt)),
+
+  findAllWithDetails: async (): Promise<ExerciseWithDetails[]> => {
+    const rows = await db
+      .select({ exercise: exercises, equipmentName: equipment.name })
+      .from(exercises)
+      .innerJoin(equipment, eq(exercises.equipmentId, equipment.id))
+      .orderBy(desc(exercises.createdAt));
+    const muscleRows = await db
+      .select({ exerciseId: exerciseMuscles.exerciseId, name: muscles.name })
+      .from(exerciseMuscles)
+      .innerJoin(muscles, eq(exerciseMuscles.muscleId, muscles.id));
+
+    const musclesByExercise = new Map<number, string[]>();
+
+    for (const { exerciseId, name } of muscleRows) {
+      musclesByExercise.set(exerciseId, [...(musclesByExercise.get(exerciseId) ?? []), name]);
+    }
+
+    return rows.map(({ exercise, equipmentName }) => ({
+      ...exercise,
+      equipmentName,
+      muscleNames: musclesByExercise.get(exercise.id) ?? [],
+    }));
+  },
 
   findById: (id: number): Promise<Exercise | undefined> =>
     db

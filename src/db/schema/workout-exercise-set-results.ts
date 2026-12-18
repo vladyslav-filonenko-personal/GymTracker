@@ -1,6 +1,6 @@
-import { integer, primaryKey, sqliteTable, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { integer, sqliteTable, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
-import { workoutExercises } from './workout-exercises.ts';
+import { workoutExercises } from './workout-exercises';
 
 export const workoutExerciseSetResults = sqliteTable(
   'workout_exercise_set_results',
@@ -15,8 +15,6 @@ export const workoutExerciseSetResults = sqliteTable(
       .references(() => workoutExercises.id, { onDelete: 'cascade' }),
   },
   table => [
-    primaryKey({ columns: [table.exerciseId, table.id] }),
-    // Ensures (exerciseId, order, iteration) must be unique together
     uniqueIndex('exercise_set_order_iteration_unique').on(
       table.exerciseId,
       table.order,

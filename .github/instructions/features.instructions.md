@@ -4,63 +4,40 @@ applyTo: "src/features/**"
 
 # Feature Instructions
 
-## What Is a Feature
-A feature is a self-contained vertical slice of app functionality — it owns its UI, state, and data access. Features live in `src/features/<name>/` and communicate with the rest of the app only through their `index.ts` barrel.
+A feature is a self-contained vertical slice in `src/features/<name>/`: it owns its UI, state and data access, and exposes itself only through its `index.ts` barrel.
 
 ## Folder Structure
+Create only what is used — no empty files or folders.
 ```
 src/features/<name>/
-  components/       ← feature-scoped UI components (each in its own PascalCase folder)
-    index.ts        ← re-exports all components in this folder
-  screens/          ← full screens (each in its own PascalCase folder)
-    index.ts        ← re-exports all screens in this folder
-  hooks/            ← hooks used by 2+ components within this feature
-    index.ts        ← re-exports all hooks in this folder
-  utils/            ← pure helpers used by 2+ components within this feature
-    index.ts        ← re-exports all utils in this folder
-  store/            ← Zustand slice for this feature
-    index.ts        ← re-exports the store hook
-  constants.ts      ← constants used by 2+ components within this feature
-  types.ts          ← TypeScript types local to this feature
-  index.ts          ← barrel export — public API of this feature
+  components/       ← feature-scoped components, each in its own folder + index.ts
+  screens/          ← screens, each in its own folder + index.ts
+  hooks/            ← hooks used by 2+ components of this feature + index.ts
+  utils/            ← helpers used by 2+ components of this feature + index.ts
+  store/            ← Zustand slice + index.ts
+  constants.ts      ← constants used by 2+ components of this feature
+  types.ts          ← domain types local to this feature
+  index.ts          ← public API of the feature
 ```
-
-Only create files/folders that will be used — do not create empty files or folders.
-
-`constants.ts` starts as a single file. Promote to a `constants/` folder only when it grows to contain multiple distinct domains of constants.
 
 ## Existing Features
-| Feature | Path | Responsibility |
-|---|---|---|
-| `auth` | `src/features/auth/` | PIN entry, biometric auth |
-| `workout` | `src/features/workout/` | Workout logging, set/rep tracking |
-| `exercises` | `src/features/exercises/` | Exercise library, custom exercises |
-| `settings` | `src/features/settings/` | Theme, biometrics toggle |
+| Feature | Responsibility |
+|---|---|
+| `auth` | PIN entry, biometric auth |
+| `workouts` | Workout logging, set/rep tracking |
+| `exercises` | Exercise library, custom exercises |
+| `settings` | Theme, language, biometrics, PIN |
 
 ## Barrel Export (`index.ts`)
-Only export what other features or navigation need. Keep internals private:
+Export only what navigation or other features need:
 ```ts
-// src/features/workout/index.ts
+// src/features/workouts/index.ts
 export { WorkoutListScreen } from './screens';
-export { WorkoutCard } from './components';
 export { useWorkoutStore } from './store';
 
-export type { Workout, NewWorkout } from './types';
-```
-
-## Types File (`types.ts`)
-Local domain types that don't belong in the DB schema:
-```ts
-// src/features/workout/types.ts
-export interface Workout {
-  id: number;
-  name: string;
-  startedAt: number;
-  finishedAt: number | null;
-  exerciseCount: number;
-}
+export type { Workout } from './types';
 ```
 
 ## Rules
-- Screens are thin — all logic lives in hooks
-- Never import a feature's internals from outside — only use its `index.ts` exports
+- Never import another feature's internals — only its `index.ts`
+- Screens are thin — logic lives in hooks

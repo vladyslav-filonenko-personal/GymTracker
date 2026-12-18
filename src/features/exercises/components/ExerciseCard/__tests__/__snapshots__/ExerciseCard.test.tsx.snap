@@ -65,7 +65,7 @@ exports[`ExerciseCard should match snapshot 1`] = `
         }
       }
     >
-      CHEST, ARMS
+      Upper Chest, Triceps
     </Text>
   </View>
 </View>

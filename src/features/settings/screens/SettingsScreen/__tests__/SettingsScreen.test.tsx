@@ -1,5 +1,3 @@
-import React from 'react';
-
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import 'src/shared/localization';
@@ -8,6 +6,7 @@ import { darkColors, lightColors } from 'src/shared/theme/colors';
 // utils ↔ theme circular dependency that makes ThemeContext undefined in tests.
 import { ThemeContext } from 'src/shared/theme/ThemeProvider';
 import { radius, spacing, typography } from 'src/shared/theme/tokens';
+import type { ThemeName } from 'src/shared/theme/types';
 
 import { SettingsScreen } from '../SettingsScreen';
 
@@ -24,7 +23,7 @@ jest.mock('src/shared/theme', () => ({
  * Renders SettingsScreen wrapped in a ThemeContext.Provider so that
  * createStyles-based hooks receive the correct `isDark` value.
  */
-const renderWithTheme = (theme: 'dark' | 'light') => {
+const renderWithTheme = (theme: ThemeName) => {
   const value = {
     colors: theme === 'dark' ? darkColors : lightColors,
     spacing,

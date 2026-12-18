@@ -1,10 +1,14 @@
-import React, { createContext, useState } from 'react';
+import { createContext, useState } from 'react';
+import type { ReactNode } from 'react';
 
+import { THEMES } from 'src/shared/constants';
 import { MMKV_KEYS, storage } from 'src/shared/utils';
 
 import { darkColors, lightColors } from './colors';
 import { radius, spacing, typography } from './tokens';
-import type { Theme } from './types';
+import type { Theme, ThemeName } from './types';
+
+const isThemeName = (value: unknown): value is ThemeName => THEMES.some(name => name === value);
 
 const defaultTheme: Theme = {
   colors: darkColors,
@@ -18,17 +22,17 @@ const defaultTheme: Theme = {
 export const ThemeContext = createContext<Theme>(defaultTheme);
 
 interface ThemeProviderProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
-  const [currentTheme, setCurrentTheme] = useState<'dark' | 'light'>(() => {
+  const [currentTheme, setCurrentTheme] = useState<ThemeName>(() => {
     const stored = storage.getString(MMKV_KEYS.THEME);
 
-    return stored === 'light' || stored === 'dark' ? stored : 'dark';
+    return isThemeName(stored) ? stored : 'dark';
   });
 
-  const setTheme = (theme: 'dark' | 'light') => {
+  const setTheme = (theme: ThemeName) => {
     storage.set(MMKV_KEYS.THEME, theme);
     setCurrentTheme(theme);
   };

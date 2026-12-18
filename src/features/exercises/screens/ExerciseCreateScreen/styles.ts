@@ -19,7 +19,7 @@ export const useStyles = createStyles(
       width: 48,
     },
     backText: { ...typography.heading.md, color: colors.text.secondary },
-    titleBlock: { flex: 1, alignItems: 'center' as const, marginRight: 48 },
+    titleBlock: { flex: 1, alignItems: 'center' as const, marginRight: spacing.huge },
     title: {
       ...typography.heading.sm,
       color: colors.text.secondary,
@@ -46,20 +46,12 @@ export const useStyles = createStyles(
       marginTop: spacing.sm,
     },
     stepLabel: {
-      ...typography.caption,
+      ...typography.captionBold,
       color: colors.text.muted,
-      fontWeight: '700',
       textTransform: 'uppercase' as const,
     },
     stepLabelActive: { color: colors.accent.primary },
     body: { flex: 1, paddingTop: spacing.huge },
-    eyebrow: {
-      ...typography.label,
-      color: colors.text.secondary,
-      letterSpacing: 2,
-      marginBottom: spacing.sm,
-      textTransform: 'uppercase' as const,
-    },
     heading: {
       ...typography.heading.xl,
       color: colors.text.primary,
@@ -111,7 +103,7 @@ export const useStyles = createStyles(
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
     },
-    chipText: { ...typography.body.md, color: colors.text.secondary, fontWeight: '600' },
+    chipText: { ...typography.body.mdStrong, color: colors.text.secondary },
     selectionList: { gap: spacing.md, marginTop: spacing.xxl },
     selectionCard: {
       backgroundColor: colors.background.card,
@@ -127,9 +119,8 @@ export const useStyles = createStyles(
       borderColor: colors.accent.primary,
     },
     selectionText: {
-      ...typography.heading.sm,
+      ...typography.heading.smHeavy,
       color: colors.text.primary,
-      fontWeight: '800',
       textTransform: 'uppercase' as const,
     },
     selectionTextSelected: { color: colors.accent.primary },
@@ -143,7 +134,7 @@ export const useStyles = createStyles(
       right: spacing.lg,
       width: 30,
     },
-    checkText: { ...typography.body.md, color: colors.background.primary, fontWeight: '800' },
+    checkText: { ...typography.body.mdBold, color: colors.background.primary },
     muscleGrid: {
       flexDirection: 'row' as const,
       flexWrap: 'wrap' as const,
@@ -202,9 +193,8 @@ export const useStyles = createStyles(
       padding: spacing.md,
     },
     reviewText: {
-      ...typography.body.md,
+      ...typography.body.mdBold,
       color: colors.text.primary,
-      fontWeight: '700',
       marginTop: spacing.xs,
     },
     error: { ...typography.body.sm, color: colors.status.error, marginTop: spacing.md },
@@ -218,9 +208,8 @@ export const useStyles = createStyles(
     },
     continueButtonDisabled: { backgroundColor: colors.accent.secondary, opacity: 0.35 },
     continueText: {
-      ...typography.heading.sm,
+      ...typography.heading.smHeavy,
       color: colors.background.primary,
-      fontWeight: '800',
       letterSpacing: 1,
       textTransform: 'uppercase' as const,
     },

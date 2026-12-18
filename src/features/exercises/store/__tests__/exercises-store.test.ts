@@ -4,7 +4,7 @@ import { useExercisesStore } from '../exercises-store';
 
 jest.mock('src/db/repositories', () => ({
   exercisesRepository: {
-    findAll: jest.fn(),
+    findAllWithDetails: jest.fn(),
   },
 }));
 
@@ -15,47 +15,57 @@ describe('useExercisesStore', () => {
   });
 
   it('should have correct initial state', () => {
+    // Arrange & Act
     const state = useExercisesStore.getState();
 
+    // Assert
     expect(state.exercises).toEqual([]);
     expect(state.isLoading).toBe(false);
     expect(state.error).toBeNull();
   });
 
   it('should set isLoading true while fetching, then resolve with data', async () => {
+    // Arrange
     const mockExercises = [
       {
         id: 1,
         name: 'Bench Press',
-        muscles: '{}',
-        equipment: 'Barbell',
-        difficulty: 'Intermediate',
-        isCustom: 0,
+        disciplineId: 1,
+        equipmentId: 1,
+        trackingMetricId: 1,
+        description: null,
         createdAt: 1000,
         updatedAt: 1000,
+        equipmentName: 'Barbell',
+        muscleNames: ['Upper Chest'],
       },
     ];
 
-    (exercisesRepository.findAll as jest.Mock).mockResolvedValue(mockExercises);
+    (exercisesRepository.findAllWithDetails as jest.Mock).mockResolvedValue(mockExercises);
 
+    // Act
     const fetchPromise = useExercisesStore.getState().fetchExercises();
-
-    expect(useExercisesStore.getState().isLoading).toBe(true);
+    const isLoadingDuringFetch = useExercisesStore.getState().isLoading;
 
     await fetchPromise;
 
+    // Assert
     const state = useExercisesStore.getState();
 
+    expect(isLoadingDuringFetch).toBe(true);
     expect(state.isLoading).toBe(false);
     expect(state.exercises).toEqual(mockExercises);
     expect(state.error).toBeNull();
   });
 
   it('should set error state when fetch throws an Error', async () => {
-    (exercisesRepository.findAll as jest.Mock).mockRejectedValue(new Error('DB error'));
+    // Arrange
+    (exercisesRepository.findAllWithDetails as jest.Mock).mockRejectedValue(new Error('DB error'));
 
+    // Act
     await useExercisesStore.getState().fetchExercises();
 
+    // Assert
     const state = useExercisesStore.getState();
 
     expect(state.isLoading).toBe(false);
@@ -64,12 +74,13 @@ describe('useExercisesStore', () => {
   });
 
   it('should set "Unknown error" when fetch throws a non-Error', async () => {
-    (exercisesRepository.findAll as jest.Mock).mockRejectedValue('some string error');
+    // Arrange
+    (exercisesRepository.findAllWithDetails as jest.Mock).mockRejectedValue('some string error');
 
+    // Act
     await useExercisesStore.getState().fetchExercises();
 
-    const state = useExercisesStore.getState();
-
-    expect(state.error).toBe('Unknown error');
+    // Assert
+    expect(useExercisesStore.getState().error).toBe('Unknown error');
   });
 });

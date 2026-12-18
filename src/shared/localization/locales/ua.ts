@@ -53,11 +53,24 @@ export const ua: Translations = {
     required: 'Це поле обов’язкове',
     duplicate: 'Така назва вже існує',
     saveError: 'Не вдалося зберегти вправу. Спробуйте ще раз.',
+    loadError: 'Не вдалося завантажити параметри вправи.',
+    addError: 'Не вдалося додати елемент. Спробуйте ще раз.',
+    suggestions: {
+      cableFly: 'Зведення в кросовері',
+      nordicCurl: 'Скандинавські згинання',
+      goodMorning: 'Гуд морнінг',
+      boxJump: 'Стрибки на тумбу',
+      hipThrust: 'Ягідний міст',
+      arnoldPress: 'Жим Арнольда',
+    },
     trackingOptions: { reps: 'Повторення', time: 'Час', distance: 'Відстань', nothing: 'Нічого' },
   },
   workout: {
     title: 'Тренування',
     empty: 'Ще немає тренувань',
+  },
+  database: {
+    error: 'Не вдалося підготувати базу даних. Перезапустіть застосунок.',
   },
   navigation: {
     workoutsTab: 'Тренування',

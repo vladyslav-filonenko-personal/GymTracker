@@ -1,23 +1,14 @@
-// import { Platform, View } from 'react-native';
-//
-// import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeBottomTabNavigator } from '@react-navigation/bottom-tabs/unstable';
 
-// import { PlatformPressable, Text } from '@react-navigation/elements';
-// import { useLinkBuilder } from '@react-navigation/native';
-
-//import { useTheme } from '../../shared/theme';
 import { ExercisesNavigator } from './ExercisesNavigator';
-//import { MyTabBar } from './MyTab.tsx';
 import { SettingsNavigator } from './SettingsNavigator';
-import { WorkoutsNavigator } from './WorkoutNavigator';
+import { WorkoutsNavigator } from './WorkoutsNavigator';
 
 export const AppTabsNavigator = createNativeBottomTabNavigator({
-  screenOptions: {
+  screenOptions: ({ theme }) => ({
     headerShown: false,
-    tabBarActiveTintColor: '#89ff00',
-  },
-  //tabBar: props => <MyTabBar {...props} />,
+    tabBarActiveTintColor: theme.colors.primary,
+  }),
   screens: {
     Workouts: {
       screen: WorkoutsNavigator,
@@ -31,13 +22,10 @@ export const AppTabsNavigator = createNativeBottomTabNavigator({
     Exercises: {
       screen: ExercisesNavigator,
       options: {
-        tabBarIcon: ({ focused }) => ({
+        tabBarIcon: () => ({
           type: 'sfSymbol',
-          name: focused ? 'figure.run' : 'figure.run',
+          name: 'figure.run',
         }),
-        // tabBarStyle: {
-        //   backgroundColor: 'black',
-        // },
       },
     },
     Settings: {

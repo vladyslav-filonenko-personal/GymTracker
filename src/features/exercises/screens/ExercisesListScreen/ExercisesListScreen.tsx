@@ -1,42 +1,25 @@
-import React from 'react';
-
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Exercise } from 'src/db/schema';
+import type { ExerciseWithDetails } from 'src/db/schema';
 import { ExerciseCard } from 'src/features/exercises/components';
+import { Header } from 'src/shared/components';
+import { HEADER_HEIGHT, TAB_BAR_HEIGHT } from 'src/shared/constants';
 
-import { Header } from '../../../../shared/components/Header';
 import { useExercisesListScreen } from './hooks';
 import { useStyles } from './styles';
 
 export const ExercisesListScreen = () => {
   const { t } = useTranslation();
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
-  const { styles, colors } = useStyles({ topInset });
-  const { exercises, isLoading } = useExercisesListScreen();
-  const navigation = useNavigation();
+  const { styles, colors } = useStyles({ topInset, bottomInset });
+  const { exercises, isLoading, openCreate } = useExercisesListScreen();
 
-  const onCreate = () => {
-    navigation.navigate('App', {
-      screen: 'Exercises',
-      params: {
-        screen: 'ExerciseCreate',
-        params: {
-          onSuccess: () => {},
-          onCancel: () => {},
-          id: '12355',
-        },
-      },
-    });
-  };
-
-  const renderItem = ({ item }: { item: Exercise }) => (
-    <ExerciseCard name={item.name} muscles={null} equipment={String(item.equipmentId ?? '')} />
+  const renderItem = ({ item }: { item: ExerciseWithDetails }) => (
+    <ExerciseCard name={item.name} muscles={item.muscleNames} equipment={item.equipmentName} />
   );
 
   const renderContent = () => {
@@ -52,16 +35,14 @@ export const ExercisesListScreen = () => {
       );
     }
 
-    const headerHeight = 60 + topInset;
-
     return (
       <FlashList
         automaticallyAdjustsScrollIndicatorInsets={false}
-        scrollIndicatorInsets={{ top: headerHeight, bottom: bottomInset + 80 }}
-        contentContainerStyle={{
-          paddingTop: headerHeight,
-          paddingBottom: bottomInset + 80,
+        scrollIndicatorInsets={{
+          top: HEADER_HEIGHT + topInset,
+          bottom: TAB_BAR_HEIGHT + bottomInset,
         }}
+        contentContainerStyle={styles.listContent}
         data={exercises}
         keyExtractor={item => item.id.toString()}
         renderItem={renderItem}
@@ -71,7 +52,11 @@ export const ExercisesListScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Header title={t('exercises.title')} onAddPress={onCreate} />
+      <Header
+        title={t('exercises.title')}
+        onAddPress={openCreate}
+        addAccessibilityLabel={t('exercises.create')}
+      />
 
       {renderContent()}
     </View>

@@ -7,19 +7,15 @@ exports[`Header should match the snapshot 1`] = `
   direction="blurredTopClearBottom"
   startOffset={0}
   style={
-    [
-      {
-        "left": 0,
-        "marginBottom": 12,
-        "position": "absolute",
-        "right": 0,
-        "top": 0,
-        "zIndex": 999,
-      },
-      {
-        "paddingTop": 0,
-      },
-    ]
+    {
+      "left": 0,
+      "marginBottom": 12,
+      "paddingTop": 0,
+      "position": "absolute",
+      "right": 0,
+      "top": 0,
+      "zIndex": 999,
+    }
   }
 >
   <View

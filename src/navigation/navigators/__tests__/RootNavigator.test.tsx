@@ -1,34 +1,13 @@
-import type { ReactNode } from 'react';
-
-import { render, screen } from '@testing-library/react-native';
-
-import { RootNavigator } from '../RootNavigator';
-
-jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), replace: jest.fn() }),
-  useRoute: () => ({ params: {} }),
-  NavigationContainer: ({ children }: { children: ReactNode }) => children,
-  createStaticNavigation: () => () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { Text } = require('react-native');
-
-    return mockIsAuthenticated ? (
-      <Text>APP_TABS_NAVIGATOR</Text>
-    ) : (
-      <Text>AUTH_STACK_NAVIGATOR</Text>
-    );
-  },
-  DarkTheme: {},
-  DefaultTheme: {},
-}));
+import { createStaticNavigation } from '@react-navigation/native';
+import { render, renderHook } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native-stack', () => ({
-  createNativeStackNavigator: (config: unknown) => config,
+  createNativeStackNavigator: (config: unknown) => ({ config }),
 }));
 
-jest.mock('../AppTabsNavigator', () => ({ AppTabsNavigator: () => null }));
+jest.mock('../AppTabsNavigator', () => ({ AppTabsNavigator: {} }));
 
-jest.mock('../AuthNavigator', () => ({ AuthNavigator: () => null }));
+jest.mock('../AuthNavigator', () => ({ AuthNavigator: {} }));
 
 let mockIsAuthenticated = false;
 
@@ -37,36 +16,79 @@ jest.mock('src/features/auth', () => ({
     selector({ isAuthenticated: mockIsAuthenticated }),
 }));
 
+let mockThemeName = 'dark';
+
 jest.mock('src/shared/theme', () => ({
-  useTheme: () => ({ theme: 'dark' }),
+  useTheme: () => ({ theme: mockThemeName, colors: { accent: { primary: 'accent-color' } } }),
 }));
+
+const mockStaticNavigator = jest.fn((_props: { theme: unknown }) => null);
+
+// RootNavigator calls createStaticNavigation at import time, so wire the stub up before loading it.
+(createStaticNavigation as jest.Mock).mockReturnValue(mockStaticNavigator);
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const rootModule: typeof import('../RootNavigator') = require('../RootNavigator');
 
 describe('RootNavigator', () => {
   beforeEach(() => {
+    mockStaticNavigator.mockClear();
     mockIsAuthenticated = false;
+    mockThemeName = 'dark';
   });
 
-  it('should render AuthStackNavigator when the user is not authenticated', () => {
+  it('should pass the dark navigation theme with the accent as primary color', () => {
     // Arrange
-    mockIsAuthenticated = false;
+    mockThemeName = 'dark';
 
     // Act
-    render(<RootNavigator />);
+    render(<rootModule.RootNavigator />);
 
     // Assert
-    expect(screen.getByText('AUTH_STACK_NAVIGATOR')).toBeTruthy();
-    expect(screen.queryByText('APP_TABS_NAVIGATOR')).toBeNull();
+    expect(mockStaticNavigator.mock.calls[0][0].theme).toEqual({
+      dark: true,
+      colors: { primary: 'accent-color' },
+    });
   });
 
-  it('should render AppTabsNavigator when the user is authenticated', () => {
+  it('should pass the light navigation theme when the light theme is active', () => {
+    // Arrange
+    mockThemeName = 'light';
+
+    // Act
+    render(<rootModule.RootNavigator />);
+
+    // Assert
+    expect(mockStaticNavigator.mock.calls[0][0].theme).toEqual({
+      dark: false,
+      colors: { primary: 'accent-color' },
+    });
+  });
+
+  it('should show the Auth stack only when the user is not authenticated', () => {
+    // Arrange
+    mockIsAuthenticated = false;
+    const { screens } = rootModule.RootStack.config;
+
+    // Act
+    const { result: app } = renderHook(() => screens.App.if?.());
+    const { result: auth } = renderHook(() => screens.Auth.if?.());
+
+    // Assert
+    expect(app.current).toBe(false);
+    expect(auth.current).toBe(true);
+  });
+
+  it('should show the App tabs only when the user is authenticated', () => {
     // Arrange
     mockIsAuthenticated = true;
+    const { screens } = rootModule.RootStack.config;
 
     // Act
-    render(<RootNavigator />);
+    const { result: app } = renderHook(() => screens.App.if?.());
+    const { result: auth } = renderHook(() => screens.Auth.if?.());
 
     // Assert
-    expect(screen.getByText('APP_TABS_NAVIGATOR')).toBeTruthy();
-    expect(screen.queryByText('AUTH_STACK_NAVIGATOR')).toBeNull();
+    expect(app.current).toBe(true);
+    expect(auth.current).toBe(false);
   });
 });

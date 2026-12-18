@@ -3,4 +3,12 @@ export { useTheme } from './useTheme';
 export { darkColors, lightColors } from './colors';
 export { spacing, radius, typography } from './tokens';
 
-export type { Colors, Spacing, Radius, Theme, Typography, TypographyToken } from './types';
+export type {
+  Colors,
+  Spacing,
+  Radius,
+  Theme,
+  ThemeName,
+  Typography,
+  TypographyToken,
+} from './types';

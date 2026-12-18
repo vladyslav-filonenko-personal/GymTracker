@@ -26,13 +26,17 @@ export const typography: Typography = {
     lg: { fontSize: 28, fontWeight: '700' },
     md: { fontSize: 24, fontWeight: '600' },
     sm: { fontSize: 20, fontWeight: '600' },
+    smHeavy: { fontSize: 20, fontWeight: '800' },
   },
   body: {
     lg: { fontSize: 18, fontWeight: '400' },
     md: { fontSize: 16, fontWeight: '400' },
+    mdStrong: { fontSize: 16, fontWeight: '600' },
+    mdBold: { fontSize: 16, fontWeight: '700' },
     sm: { fontSize: 14, fontWeight: '400' },
   },
   caption: { fontSize: 12, fontWeight: '400' },
+  captionBold: { fontSize: 12, fontWeight: '700' },
   label: { fontSize: 12, fontWeight: '600' },
   display: {
     sm: { fontSize: 20, fontWeight: '700' },
