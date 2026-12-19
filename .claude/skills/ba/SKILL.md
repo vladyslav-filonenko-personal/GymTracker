@@ -1,6 +1,6 @@
 ---
 name: ba
-description: Business-analyst workflow that turns raw requirements, stories or bug reports into a self-contained acceptance-criteria file in .claude/AC/. Use when the user says "create AC for this", "refine this acceptance criteria", "write up the AC", "convert this requirement to proper AC", "process this AC", or describes a story, bug or task to document.
+description: Business-analyst workflow that grills the user on open decisions, then turns raw requirements, stories or bug reports into a self-contained acceptance-criteria file in .claude/AC/. Use when the user says "create AC for this", "refine this acceptance criteria", "write up the AC", "convert this requirement to proper AC", "process this AC", "grill me", "grill me on this", or describes a story, bug or task to document.
 argument-hint: "<raw requirement, story or bug description>"
 ---
 
@@ -25,10 +25,16 @@ Operational methodology:
    - Extract key information: what needs to be done, who benefits, why it matters
    - Identify any ambiguities or missing information
 
-2. **Clarification**
-   - If requirements are unclear or incomplete, ask specific, targeted questions
-   - Seek examples when criteria could be interpreted multiple ways
-   - Confirm the acceptance criteria boundaries and scope
+2. **Grilling**
+   Interview the user about the requirement until you both understand it the same way. Do not write the AC file before this step is finished.
+   - **Explore first.** Read the related code (`src/features/`, `src/db/schema/`, `src/navigation/`, `src/shared/`). Never ask the user something the codebase or `CLAUDE.md` already answers; state what you found instead.
+   - **Map the decisions.** List for yourself every open decision: scope and non-goals, user flow, data and existing records, validation and limits, empty/loading/error states, navigation, localization (en, ua), theme. Drop the ones that don't apply.
+   - **Resolve them in dependency order.** Settle a decision before the ones that depend on it. Each answer can open new questions or close others, so update the list after every answer.
+   - **Ask one question at a time, always with your recommended answer** and a one-line reason. Use AskUserQuestion when there are clear options (recommended option first); otherwise ask in plain text.
+   - **Challenge the answers.** If an answer is vague, contradicts an earlier one, or conflicts with the code or the MVP scope, say so and ask again. Use a concrete scenario to test it ("the user closes the app mid-workout: what do they see next?").
+   - **Scale to the task.** A small, clear bug or tweak may need no questions beyond the branch name. Only ask when the answer would change the AC; settle minor details with a sensible default and list them as assumptions.
+   - **Stop** when no open decision would change the AC, or when the user says to stop ("enough", "just write it"). If stopped early, use your recommended answers for the rest and mark them as assumptions.
+   - **Confirm before writing.** Show a short summary: decisions made, assumptions, out of scope. Write the AC file once the user confirms it. Skip this confirmation if no grilling questions were needed and there are no assumptions, or if the user told you to just write it.
 
 3. **Structuring**
    - For user stories: use Given-When-Then (Gherkin) format for behavioral criteria
@@ -72,11 +78,20 @@ Operational methodology:
    - Must not break existing navigation structure
    - Performance: list operation must complete in < 100ms]
 
+   ## Relevant Files
+   [Files you found while exploring, so the developer does not search for them again. Paths and a short reason only, no pasted code]
+   - Change: `[path]` — [what changes there]
+   - Copy the pattern from: `[path]` — [the closest existing implementation]
+   - Be aware of: `[path]` — [why it matters, e.g. it consumes the changed code]
+
    ## Dependencies
-   [Any blocking work, existing files/modules to be aware of, or external requirements]
+   [Any blocking work or external requirements]
 
    ## Notes
-   [Any additional context, background, or decisions already made that the developer needs to know]
+   [Any additional context or background that the developer needs to know]
+   - Decisions: [each decision settled during grilling, with its reason]
+   - Assumptions: [defaults the user did not explicitly confirm]
+   - Out of scope: [what this AC deliberately excludes]
    ```
 
    **Field guidance for the `Type` value** — this provides context to the developer agent about the nature of the work:
@@ -90,6 +105,7 @@ Operational methodology:
    - Ensure no ambiguous language (remove "should be able to", "might", "possibly")
    - Check that acceptance criteria are independent and specific
    - Confirm the AC file is complete and self-contained
+   - Confirm every path in Relevant Files exists (mark files to be created as `(new)`); list only files you actually looked at, and leave out any line that has no file
    - Validate the structure will be parseable by the team-lead
 
 Best practices to follow:
@@ -111,8 +127,8 @@ Best practices to follow:
 
 Decision-making framework:
 
-- If requirements are ambiguous → Ask clarifying questions before creating the AC file
-- If requirements are incomplete → Identify gaps and request additional details (don't invent assumptions)
+- If requirements are ambiguous → Grill the user (step 2) before creating the AC file
+- If requirements are incomplete → Identify gaps and ask about them; never include an assumption without labelling it as one in the Notes
 - If requirements mix multiple concerns → Suggest decomposing into separate AC files
 - If criteria are unmeasurable → Transform them into specific, testable criteria
 - If edge cases are missing → Add them proactively based on your BA expertise
@@ -157,7 +173,7 @@ How the team-lead consumes AC files — critical context:
 
 Clarification rule:
 
-**Always ask clarifying questions one at a time.** Never bundle multiple questions into a single message. Ask the most important question first, wait for the answer, then ask the next if needed. This ensures clear, focused answers and avoids overwhelming the user.
+**Always ask clarifying questions one at a time.** Never bundle multiple questions into a single message. Ask the most important question first, wait for the answer, then ask the next if needed. This also applies while grilling. This ensures clear, focused answers and avoids overwhelming the user.
 
 **The first question to ask (if not already provided) is always the branch name.** Until you have a valid branch name matching `(story|task|bugfix|hotfix)/GT-{number}`, do not proceed to writing the AC file.
 

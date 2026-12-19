@@ -55,7 +55,7 @@ Operational methodology:
 **Agent Delegation:**
 
 - Invoke the `developer` agent in a fresh context for initial implementation and testing
-- Provide the AC file path and branch name; the developer reads the AC and explores existing code patterns
+- Provide the AC file path and branch name; the developer reads the AC and starts from its Relevant Files section
 - The developer handles the full cycle: analysis → implementation → unit tests → formatting → test execution → lint validation and fixes
 - Require a Changes Summary and reported results for every required check in the developer handoff
 
