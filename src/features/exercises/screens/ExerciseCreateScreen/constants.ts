@@ -11,7 +11,7 @@ export const STEP_COUNT = 6;
 
 export const NAME_MAX_LENGTH = 48;
 
-export const NO_EQUIPMENT_NAME = 'None';
+export const BODYWEIGHT_EQUIPMENT_NAME = 'Bodyweight';
 
 export const SUGGESTION_KEYS = [
   'cableFly',

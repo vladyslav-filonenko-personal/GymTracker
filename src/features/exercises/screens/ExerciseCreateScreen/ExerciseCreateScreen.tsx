@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  BODYWEIGHT_EQUIPMENT_NAME,
   NAME_MAX_LENGTH,
-  NO_EQUIPMENT_NAME,
   STEP_COUNT,
   SUGGESTION_KEYS,
   WIZARD_STEPS,
@@ -165,7 +165,9 @@ export const ExerciseCreateScreen = () => {
       <View style={styles.selectionList}>
         {state.equipment.map(item =>
           renderSelectionCard(
-            item.name === NO_EQUIPMENT_NAME ? t('exercises.noneEquipment') : item.name,
+            item.name === BODYWEIGHT_EQUIPMENT_NAME
+              ? t('exercises.bodyweightEquipment')
+              : item.name,
             state.selectedEquipment?.id === item.id,
             () => state.selectEquipment(item.id),
           ),

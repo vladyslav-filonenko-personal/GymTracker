@@ -37,10 +37,10 @@ const mockHook = (overrides: Record<string, unknown> = {}) => {
       muscleIds: [],
       trackingMetricId: null,
     },
-    disciplines: [{ id: 1, name: 'Powerlifting' }],
+    disciplines: [{ id: 1, name: 'Strength training' }],
     equipment: [
       { id: 2, name: 'Barbell' },
-      { id: 3, name: 'None' },
+      { id: 3, name: 'Bodyweight' },
     ],
     muscles: [{ id: 10, name: 'Arms', parentId: null }],
     trackingMetrics: [{ id: 4, name: 'reps' }],
@@ -135,7 +135,7 @@ describe('ExerciseCreateScreen', () => {
     render(<ExerciseCreateScreen />);
 
     // Act
-    fireEvent.press(screen.getByText('Powerlifting'));
+    fireEvent.press(screen.getByText('Strength training'));
 
     // Assert
     expect(actions.selectDiscipline).toHaveBeenCalledWith(1);
@@ -153,7 +153,7 @@ describe('ExerciseCreateScreen', () => {
     expect(actions.toggleMuscleGroup).toHaveBeenCalledWith(10);
   });
 
-  it('should show the translated label for the "None" equipment', () => {
+  it('should show the translated label for the bodyweight equipment', () => {
     // Arrange
     mockHook({ step: WIZARD_STEPS.EQUIPMENT });
 
@@ -161,7 +161,7 @@ describe('ExerciseCreateScreen', () => {
     render(<ExerciseCreateScreen />);
 
     // Assert
-    expect(screen.getByText('None / Bodyweight')).toBeTruthy();
+    expect(screen.getByText('Bodyweight')).toBeTruthy();
   });
 
   it('should show the save label and selected values on the review step', () => {
@@ -177,7 +177,7 @@ describe('ExerciseCreateScreen', () => {
         muscleIds: [],
         trackingMetricId: 4,
       },
-      selectedDiscipline: { id: 1, name: 'Powerlifting' },
+      selectedDiscipline: { id: 1, name: 'Strength training' },
       selectedEquipment: { id: 2, name: 'Barbell' },
       selectedTrackingMetric: { id: 4, name: 'reps' },
     });
@@ -187,7 +187,7 @@ describe('ExerciseCreateScreen', () => {
 
     // Assert
     expect(screen.getByText('Save exercise')).toBeTruthy();
-    expect(screen.getByText('Powerlifting')).toBeTruthy();
+    expect(screen.getByText('Strength training')).toBeTruthy();
     expect(screen.getByText('Reps')).toBeTruthy();
   });
 
