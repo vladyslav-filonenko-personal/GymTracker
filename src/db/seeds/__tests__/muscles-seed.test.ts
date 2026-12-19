@@ -9,7 +9,7 @@ jest.mock('src/db/index', () => ({
 
 jest.mock('src/shared/utils/mmkv-storage', () => ({
   storage: { getBoolean: jest.fn(), set: jest.fn() },
-  MMKV_KEYS: { MUSCLES_SEEDED: 'muscles_seeded' },
+  MMKV_KEYS: { MUSCLES_SEEDED_V2: 'muscles_seeded_v2' },
 }));
 
 const mockDb = db as unknown as Record<string, jest.Mock>;
@@ -49,8 +49,9 @@ describe('seedMuscles', () => {
 
     // Assert
     expect(mockValues).toHaveBeenCalledWith({ name: 'Arms' });
+    expect(mockValues).toHaveBeenCalledWith({ name: 'Full Body' });
     expect(mockValues).toHaveBeenCalledWith({ name: 'Biceps', parentId: 1 });
-    expect(storage.set).toHaveBeenCalledWith(MMKV_KEYS.MUSCLES_SEEDED, true);
+    expect(storage.set).toHaveBeenCalledWith(MMKV_KEYS.MUSCLES_SEEDED_V2, true);
   });
 
   it('should fall back to the existing parent id when the parent already exists', async () => {

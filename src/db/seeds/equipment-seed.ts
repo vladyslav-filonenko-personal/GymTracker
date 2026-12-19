@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { MMKV_KEYS, storage } from 'src/shared/utils/mmkv-storage';
 
 import { db } from '../index';
-import { equipment } from '../schema';
+import { equipment, exercises } from '../schema';
 
 const EQUIPMENT = [
   'Barbell',
@@ -35,11 +35,31 @@ const EQUIPMENT = [
   'Ab Wheel',
   'Stability Ball',
   'Other',
-  'None',
+  'Bodyweight',
 ];
 
+// Replaced by 'Bodyweight': 'None' was seeded by earlier versions, and migration 0001 inserts
+// 'No equipment' on every install.
+const LEGACY_EQUIPMENT_NAMES = ['None', 'No equipment'];
+
+const replaceLegacyEquipment = async (): Promise<void> => {
+  const bodyweight = (await db.select().from(equipment).where(eq(equipment.name, 'Bodyweight')))[0];
+
+  for (const name of LEGACY_EQUIPMENT_NAMES) {
+    const legacy = (await db.select().from(equipment).where(eq(equipment.name, name)))[0];
+
+    if (!legacy) continue;
+
+    await db
+      .update(exercises)
+      .set({ equipmentId: bodyweight.id })
+      .where(eq(exercises.equipmentId, legacy.id));
+    await db.delete(equipment).where(eq(equipment.id, legacy.id));
+  }
+};
+
 export const seedEquipment = async (): Promise<void> => {
-  if (storage.getBoolean(MMKV_KEYS.EQUIPMENT_SEEDED)) return;
+  if (storage.getBoolean(MMKV_KEYS.EQUIPMENT_SEEDED_V3)) return;
 
   for (const name of EQUIPMENT) {
     const existing = await db.select().from(equipment).where(eq(equipment.name, name));
@@ -49,5 +69,7 @@ export const seedEquipment = async (): Promise<void> => {
     }
   }
 
-  storage.set(MMKV_KEYS.EQUIPMENT_SEEDED, true);
+  await replaceLegacyEquipment();
+
+  storage.set(MMKV_KEYS.EQUIPMENT_SEEDED_V3, true);
 };

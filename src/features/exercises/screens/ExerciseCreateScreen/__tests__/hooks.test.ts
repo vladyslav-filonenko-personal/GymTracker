@@ -28,7 +28,7 @@ jest.mock('src/features/exercises/store', () => ({
 
 const mockFetchExercises = jest.fn();
 
-const DISCIPLINES = [{ id: 1, name: 'Powerlifting' }];
+const DISCIPLINES = [{ id: 1, name: 'Strength training' }];
 const EQUIPMENT = [{ id: 2, name: 'Barbell' }];
 const MUSCLES = [
   { id: 10, name: 'Arms', parentId: null },
@@ -180,7 +180,7 @@ describe('useExerciseCreateScreen', () => {
     // Arrange
     const { result } = await renderLoadedHook();
 
-    act(() => result.current.setNewDiscipline('powerlifting'));
+    act(() => result.current.setNewDiscipline('strength training'));
 
     // Act
     await act(() => result.current.addDiscipline());

@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 // Deep import on purpose: the src/shared/utils barrel also exports createStyles, which pulls in
 // the theme (ThemeProvider → src/shared/utils) and would create an import cycle with src/db.
@@ -26,51 +26,49 @@ interface SeedExercise {
 type SeedTuple = [string, string, string, string[], string];
 
 const SEED_TUPLES: SeedTuple[] = [
-  ['Barbell Bench Press', 'Fitness / Bodybuilding', 'Barbell', ['Upper Chest', 'Triceps'], 'reps'],
+  ['Barbell Bench Press', 'Strength training', 'Barbell', ['Chest', 'Triceps'], 'reps'],
   [
     'Incline Dumbbell Press',
-    'Fitness / Bodybuilding',
+    'Strength training',
     'Dumbbell',
     ['Upper Chest', 'Front Deltoids'],
     'reps',
   ],
-  ['Push-Up', 'Calisthenics', 'None', ['Chest', 'Triceps', 'Abdominals'], 'reps'],
-  ['Barbell Back Squat', 'Powerlifting', 'Barbell', ['Quadriceps', 'Glutes'], 'reps'],
-  ['Leg Press', 'Fitness / Bodybuilding', 'Leg Press Machine', ['Quadriceps', 'Glutes'], 'reps'],
-  ['Bulgarian Split Squat', 'Fitness / Bodybuilding', 'Dumbbell', ['Quadriceps', 'Glutes'], 'reps'],
+  ['Push-Up', 'Calisthenics', 'Bodyweight', ['Chest', 'Triceps', 'Abdominals'], 'reps'],
+  ['Barbell Back Squat', 'Strength training', 'Barbell', ['Quadriceps', 'Glutes'], 'reps'],
+  ['Leg Press', 'Strength training', 'Leg Press Machine', ['Quadriceps', 'Glutes'], 'reps'],
+  ['Bulgarian Split Squat', 'Strength training', 'Dumbbell', ['Quadriceps', 'Glutes'], 'reps'],
   [
     'Conventional Deadlift',
-    'Powerlifting',
+    'Strength training',
     'Barbell',
     ['Hamstrings', 'Glutes', 'Erector Spinae'],
     'reps',
   ],
-  ['Romanian Deadlift', 'Fitness / Bodybuilding', 'Barbell', ['Hamstrings', 'Glutes'], 'reps'],
-  ['Leg Curl', 'Fitness / Bodybuilding', 'Leg Curl Machine', ['Hamstrings'], 'reps'],
-  ['Pull-Up', 'Calisthenics', 'None', ['Lats', 'Biceps'], 'reps'],
-  ['Barbell Row', 'Fitness / Bodybuilding', 'Barbell', ['Lats', 'Biceps'], 'reps'],
-  ['Lat Pulldown', 'Fitness / Bodybuilding', 'Cable Machine', ['Lats', 'Biceps'], 'reps'],
-  ['Overhead Press', 'Powerlifting', 'Barbell', ['Front Deltoids', 'Triceps'], 'reps'],
-  ['Dumbbell Lateral Raise', 'Fitness / Bodybuilding', 'Dumbbell', ['Side Deltoids'], 'reps'],
-  [
-    'Cable Face Pull',
-    'Fitness / Bodybuilding',
-    'Cable Machine',
-    ['Rear Deltoids', 'Traps'],
-    'reps',
-  ],
-  ['Barbell Bicep Curl', 'Fitness / Bodybuilding', 'Barbell', ['Biceps'], 'reps'],
-  ['Dumbbell Hammer Curl', 'Fitness / Bodybuilding', 'Dumbbell', ['Biceps', 'Forearms'], 'reps'],
-  [
-    'Cable Overhead Tricep Extension',
-    'Fitness / Bodybuilding',
-    'Cable Machine',
-    ['Triceps'],
-    'reps',
-  ],
-  ['Tricep Rope Pushdown', 'Fitness / Bodybuilding', 'Cable Machine', ['Triceps'], 'reps'],
-  ['Plank', 'Fitness / Bodybuilding', 'None', ['Abdominals'], 'time'],
-  ['Hanging Knee Raise', 'Calisthenics', 'None', ['Abdominals', 'Hip Flexors'], 'reps'],
+  ['Romanian Deadlift', 'Strength training', 'Barbell', ['Hamstrings', 'Glutes'], 'reps'],
+  ['Leg Curl', 'Strength training', 'Leg Curl Machine', ['Hamstrings'], 'reps'],
+  ['Pull-Up', 'Calisthenics', 'Bodyweight', ['Lats', 'Biceps'], 'reps'],
+  ['Barbell Row', 'Strength training', 'Barbell', ['Lats', 'Biceps'], 'reps'],
+  ['Lat Pulldown', 'Strength training', 'Cable Machine', ['Lats', 'Biceps'], 'reps'],
+  ['Overhead Press', 'Strength training', 'Barbell', ['Front Deltoids', 'Triceps'], 'reps'],
+  ['Dumbbell Lateral Raise', 'Strength training', 'Dumbbell', ['Side Deltoids'], 'reps'],
+  ['Cable Face Pull', 'Strength training', 'Cable Machine', ['Rear Deltoids', 'Traps'], 'reps'],
+  ['Barbell Bicep Curl', 'Strength training', 'Barbell', ['Biceps'], 'reps'],
+  ['Dumbbell Hammer Curl', 'Strength training', 'Dumbbell', ['Biceps', 'Forearms'], 'reps'],
+  ['Cable Overhead Tricep Extension', 'Strength training', 'Cable Machine', ['Triceps'], 'reps'],
+  ['Tricep Rope Pushdown', 'Strength training', 'Cable Machine', ['Triceps'], 'reps'],
+  ['Plank', 'Calisthenics', 'Bodyweight', ['Abdominals'], 'time'],
+  ['Hanging Knee Raise', 'Calisthenics', 'Bodyweight', ['Abdominals', 'Hip Flexors'], 'reps'],
+  ['Bear Crawl', 'Calisthenics', 'Bodyweight', ['Full Body'], 'distance'],
+  ['Treadmill Run', 'Cardio', 'Treadmill', ['Quadriceps', 'Hamstrings', 'Calves'], 'distance'],
+  ['Outdoor Run', 'Cardio', 'Bodyweight', ['Quadriceps', 'Hamstrings', 'Calves'], 'distance'],
+  ['Stationary Cycling', 'Cardio', 'Stationary Bike', ['Quadriceps', 'Calves'], 'time'],
+  ['Jump Rope', 'Cardio', 'Jump Rope', ['Calves', 'Forearms'], 'time'],
+  ['Burpee', 'Cardio', 'Bodyweight', ['Full Body'], 'reps'],
+  ['Hip Flexor Stretch', 'Mobility / Stretching', 'Bodyweight', ['Hip Flexors'], 'time'],
+  ['Standing Hamstring Stretch', 'Mobility / Stretching', 'Bodyweight', ['Hamstrings'], 'time'],
+  ["World's Greatest Stretch", 'Mobility / Stretching', 'Bodyweight', ['Full Body'], 'reps'],
+  ["Farmer's Carry", 'Other', 'Kettlebell', ['Full Body'], 'distance'],
 ];
 
 const SEED_EXERCISES: SeedExercise[] = SEED_TUPLES.map(
@@ -84,10 +82,51 @@ const SEED_EXERCISES: SeedExercise[] = SEED_TUPLES.map(
   }),
 );
 
+// Earlier versions seeded Plank under 'Strength training'.
+const correctPlankDiscipline = async (): Promise<void> => {
+  const strength = (
+    await db.select().from(disciplines).where(eq(disciplines.name, 'Strength training'))
+  )[0];
+  const calisthenics = (
+    await db.select().from(disciplines).where(eq(disciplines.name, 'Calisthenics'))
+  )[0];
+
+  await db
+    .update(exercises)
+    .set({ disciplineId: calisthenics.id })
+    .where(and(eq(exercises.name, 'Plank'), eq(exercises.disciplineId, strength.id)));
+};
+
+// Earlier versions seeded Barbell Bench Press with 'Upper Chest' instead of 'Chest'.
+const correctBenchPressMuscle = async (): Promise<void> => {
+  const benchPress = (
+    await db.select().from(exercises).where(eq(exercises.name, 'Barbell Bench Press'))
+  )[0];
+  const upperChest = (await db.select().from(muscles).where(eq(muscles.name, 'Upper Chest')))[0];
+  const chest = (await db.select().from(muscles).where(eq(muscles.name, 'Chest')))[0];
+  const isUpperChestLink = and(
+    eq(exerciseMuscles.exerciseId, benchPress.id),
+    eq(exerciseMuscles.muscleId, upperChest.id),
+  );
+  const link = (await db.select().from(exerciseMuscles).where(isUpperChestLink))[0];
+
+  if (!link) return;
+
+  await db
+    .insert(exerciseMuscles)
+    .values({ exerciseId: benchPress.id, muscleId: chest.id })
+    .onConflictDoNothing();
+  await db.delete(exerciseMuscles).where(isUpperChestLink);
+};
+
 export const seedExercises = async (): Promise<void> => {
-  if (storage.getBoolean(MMKV_KEYS.EXERCISES_SEEDED)) return;
+  if (storage.getBoolean(MMKV_KEYS.EXERCISES_SEEDED_V4)) return;
 
   for (const seed of SEED_EXERCISES) {
+    const existing = await db.select().from(exercises).where(eq(exercises.name, seed.name));
+
+    if (existing[0]) continue;
+
     const discipline = (
       await db.select().from(disciplines).where(eq(disciplines.name, seed.discipline))
     )[0];
@@ -129,5 +168,8 @@ export const seedExercises = async (): Promise<void> => {
     }
   }
 
-  storage.set(MMKV_KEYS.EXERCISES_SEEDED, true);
+  await correctPlankDiscipline();
+  await correctBenchPressMuscle();
+
+  storage.set(MMKV_KEYS.EXERCISES_SEEDED_V4, true);
 };

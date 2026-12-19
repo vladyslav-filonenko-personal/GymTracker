@@ -37,7 +37,7 @@ export interface Translations {
     trackingDescription: string;
     reviewDescription: string;
     quickSuggestions: string;
-    noneEquipment: string;
+    bodyweightEquipment: string;
     saveExercise: string;
     back: string;
     continue: string;
@@ -65,7 +65,6 @@ export interface Translations {
       reps: string;
       time: string;
       distance: string;
-      nothing: string;
     };
   };
   workout: {

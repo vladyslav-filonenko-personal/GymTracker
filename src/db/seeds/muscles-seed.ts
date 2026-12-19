@@ -14,11 +14,12 @@ const MUSCLE_GROUPS = {
   Core: ['Abdominals', 'Obliques', 'Transverse Abdominis'],
   Chest: ['Upper Chest', 'Lower Chest', 'Serratus Anterior'],
   Shoulders: ['Front Deltoids', 'Side Deltoids', 'Rear Deltoids'],
+  'Full Body': [],
   Neck: ['Sternocleidomastoid', 'Splenius'],
 } as const;
 
 export const seedMuscles = async (): Promise<void> => {
-  if (storage.getBoolean(MMKV_KEYS.MUSCLES_SEEDED)) return;
+  if (storage.getBoolean(MMKV_KEYS.MUSCLES_SEEDED_V2)) return;
 
   for (const [parentName, children] of Object.entries(MUSCLE_GROUPS)) {
     const parent = await db
@@ -34,5 +35,5 @@ export const seedMuscles = async (): Promise<void> => {
     }
   }
 
-  storage.set(MMKV_KEYS.MUSCLES_SEEDED, true);
+  storage.set(MMKV_KEYS.MUSCLES_SEEDED_V2, true);
 };

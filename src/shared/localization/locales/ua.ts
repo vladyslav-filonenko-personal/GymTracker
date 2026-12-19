@@ -39,7 +39,7 @@ export const ua: Translations = {
     trackingDescription: 'Оберіть, що відстежувати під час вправи.',
     reviewDescription: 'Перевірте дані перед збереженням.',
     quickSuggestions: 'Швидкі варіанти',
-    noneEquipment: 'Нічого / Вага тіла',
+    bodyweightEquipment: 'Вага тіла',
     saveExercise: 'Зберегти вправу',
     back: 'Назад',
     continue: 'Далі',
@@ -63,7 +63,7 @@ export const ua: Translations = {
       hipThrust: 'Ягідний міст',
       arnoldPress: 'Жим Арнольда',
     },
-    trackingOptions: { reps: 'Повторення', time: 'Час', distance: 'Відстань', nothing: 'Нічого' },
+    trackingOptions: { reps: 'Повторення', time: 'Час', distance: 'Відстань' },
   },
   workout: {
     title: 'Тренування',

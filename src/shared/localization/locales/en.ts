@@ -39,7 +39,7 @@ export const en: Translations = {
     trackingDescription: 'Choose what you want to track during this exercise.',
     reviewDescription: 'Confirm before saving.',
     quickSuggestions: 'Quick suggestions',
-    noneEquipment: 'None / Bodyweight',
+    bodyweightEquipment: 'Bodyweight',
     saveExercise: 'Save exercise',
     back: 'Back',
     continue: 'Continue',
@@ -63,7 +63,7 @@ export const en: Translations = {
       hipThrust: 'Hip Thrust',
       arnoldPress: 'Arnold Press',
     },
-    trackingOptions: { reps: 'Reps', time: 'Time', distance: 'Distance', nothing: 'Nothing' },
+    trackingOptions: { reps: 'Reps', time: 'Time', distance: 'Distance' },
   },
   workout: {
     title: 'Workouts',

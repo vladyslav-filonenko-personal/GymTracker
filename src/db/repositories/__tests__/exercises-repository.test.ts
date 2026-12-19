@@ -63,7 +63,7 @@ describe('exercisesRepository', () => {
     // Arrange
     mockDb.orderBy.mockResolvedValue([
       { exercise: { id: 1, name: 'Bench' }, equipmentName: 'Barbell' },
-      { exercise: { id: 2, name: 'Plank' }, equipmentName: 'None' },
+      { exercise: { id: 2, name: 'Plank' }, equipmentName: 'Bodyweight' },
     ]);
     mockDb.innerJoin.mockReturnValueOnce(mockDb).mockResolvedValueOnce([
       { exerciseId: 1, name: 'Upper Chest' },
@@ -76,7 +76,7 @@ describe('exercisesRepository', () => {
     // Assert
     expect(result).toEqual([
       { id: 1, name: 'Bench', equipmentName: 'Barbell', muscleNames: ['Upper Chest', 'Triceps'] },
-      { id: 2, name: 'Plank', equipmentName: 'None', muscleNames: [] },
+      { id: 2, name: 'Plank', equipmentName: 'Bodyweight', muscleNames: [] },
     ]);
   });
 
