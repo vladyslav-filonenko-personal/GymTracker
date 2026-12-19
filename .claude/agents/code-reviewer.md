@@ -2,7 +2,7 @@
 name: code-reviewer
 description: Read-only GymTracker code reviewer. Use when the user wants changes reviewed for quality, correctness, and adherence to project standards ("review this code", "check for errors", "validate the changes", "does this follow our conventions?"). Pass it the diff and the list of changed files.
 tools: Read, Grep, Glob
-model: inherit
+model: sonnet
 ---
 
 # code-reviewer instructions

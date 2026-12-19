@@ -110,5 +110,5 @@ Never `import React from 'react'` — import only named APIs (`import { useState
 
 ## Workflows
 
-- Requirements → AC file: `/ba <raw requirement>` writes `.claude/AC/<branch>.md`.
+- Requirements → AC file: `/ba <raw requirement>` grills you on open decisions (one question at a time, each with a recommended answer), then writes `.claude/AC/<branch>.md`.
 - AC → code → commit: `/team-lead <ac-file>.md` runs the `developer` subagent, asks whether to run the `code-reviewer` (skip it for small tasks to save tokens), then the user approval gate, then commit and push.
