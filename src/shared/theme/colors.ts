@@ -31,6 +31,16 @@ export const darkColors: Colors = {
     white: '#FFFFFF',
     black: '#000000',
   },
+  muscleGroup: {
+    back: '#60A5FA',
+    chest: '#FF5A36',
+    core: '#A78BFA',
+    arms: '#FFA03A',
+    legs: '#A3E635',
+    shoulders: '#22D3EE',
+    neck: '#F472B6',
+    fullBody: '#34D399',
+  },
 };
 
 export const lightColors: Colors = {
@@ -63,5 +73,15 @@ export const lightColors: Colors = {
   static: {
     white: '#FFFFFF',
     black: '#000000',
+  },
+  muscleGroup: {
+    back: '#1D4ED8',
+    chest: '#D9300B',
+    core: '#7C3AED',
+    arms: '#B45309',
+    legs: '#4D7C0F',
+    shoulders: '#0E7490',
+    neck: '#BE185D',
+    fullBody: '#047857',
   },
 };

@@ -13,6 +13,7 @@ export interface Translations {
   exercises: {
     title: string;
     empty: string;
+    listError: string;
     create: string;
     createTitle: string;
     name: string;

@@ -1,0 +1,108 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ExerciseListItem should match the snapshot 1`] = `
+<View
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "#161618",
+      "borderColor": "rgba(255, 255, 255, 0.08)",
+      "borderRadius": 12,
+      "borderWidth": 1,
+      "flexDirection": "row",
+      "gap": 12,
+      "marginBottom": 12,
+      "padding": 16,
+    }
+  }
+>
+  <View
+    style={
+      {
+        "flex": 1,
+        "gap": 8,
+      }
+    }
+  >
+    <Text
+      style={
+        {
+          "color": "#F0F0F2",
+          "fontSize": 16,
+          "fontWeight": "600",
+        }
+      }
+    >
+      Barbell Bench Press
+    </Text>
+    <View
+      style={
+        {
+          "flexDirection": "row",
+          "flexWrap": "wrap",
+          "gap": 4,
+        }
+      }
+      testID="muscle-badges"
+    >
+      <View
+        style={
+          {
+            "borderColor": "#FF5A36",
+            "borderRadius": 9999,
+            "borderWidth": 1,
+            "paddingHorizontal": 8,
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#FF5A36",
+              "fontSize": 12,
+              "fontWeight": "600",
+            }
+          }
+        >
+          Upper Chest
+        </Text>
+      </View>
+      <View
+        style={
+          {
+            "borderColor": "#FFA03A",
+            "borderRadius": 9999,
+            "borderWidth": 1,
+            "paddingHorizontal": 8,
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#FFA03A",
+              "fontSize": 12,
+              "fontWeight": "600",
+            }
+          }
+        >
+          Triceps
+        </Text>
+      </View>
+    </View>
+  </View>
+  <Text
+    style={
+      {
+        "color": "#888896",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "maxWidth": "40%",
+        "textAlign": "right",
+      }
+    }
+  >
+    Barbell
+  </Text>
+</View>
+`;

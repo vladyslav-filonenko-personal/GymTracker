@@ -15,6 +15,7 @@ export const en: Translations = {
   exercises: {
     title: 'Exercises',
     empty: 'No exercises yet',
+    listError: 'Could not load exercises. Please try again later.',
     create: 'Add exercise',
     createTitle: 'New exercise',
     name: 'Name',

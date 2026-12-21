@@ -14,7 +14,13 @@ const mockFetchExercises = jest.fn();
 const mockStore = (state: Record<string, unknown>) => {
   (useExercisesStore as unknown as jest.Mock).mockImplementation(
     (selector: (s: unknown) => unknown) =>
-      selector({ exercises: [], isLoading: false, fetchExercises: mockFetchExercises, ...state }),
+      selector({
+        exercises: [],
+        isLoading: false,
+        error: null,
+        fetchExercises: mockFetchExercises,
+        ...state,
+      }),
   );
 };
 
@@ -32,13 +38,11 @@ describe('useExercisesListScreen', () => {
     expect(mockFetchExercises).toHaveBeenCalledTimes(1);
   });
 
-  it('should return exercises and isLoading from store', () => {
+  it('should return exercises, isLoading and error from store', () => {
     // Arrange
-    const mockExercises = [
-      { id: 1, name: 'Bench Press', equipmentName: 'Barbell', muscleNames: [] },
-    ];
+    const mockExercises = [{ id: 1, name: 'Bench Press', equipmentName: 'Barbell', muscles: [] }];
 
-    mockStore({ exercises: mockExercises, isLoading: true });
+    mockStore({ exercises: mockExercises, isLoading: true, error: 'DB error' });
 
     // Act
     const { result } = renderHook(() => useExercisesListScreen());
@@ -46,6 +50,7 @@ describe('useExercisesListScreen', () => {
     // Assert
     expect(result.current.exercises).toEqual(mockExercises);
     expect(result.current.isLoading).toBe(true);
+    expect(result.current.error).toBe('DB error');
   });
 
   it('should navigate to the create screen when openCreate is called', () => {

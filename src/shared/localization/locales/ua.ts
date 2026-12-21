@@ -15,6 +15,7 @@ export const ua: Translations = {
   exercises: {
     title: 'Вправи',
     empty: 'Ще немає вправ',
+    listError: 'Не вдалося завантажити вправи. Спробуйте пізніше.',
     create: 'Додати вправу',
     createTitle: 'Нова вправа',
     name: 'Назва',

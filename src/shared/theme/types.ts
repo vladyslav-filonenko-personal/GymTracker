@@ -35,6 +35,16 @@ export interface Colors {
     white: string;
     black: string;
   };
+  muscleGroup: {
+    back: string;
+    chest: string;
+    core: string;
+    arms: string;
+    legs: string;
+    shoulders: string;
+    neck: string;
+    fullBody: string;
+  };
 }
 
 export interface Spacing {

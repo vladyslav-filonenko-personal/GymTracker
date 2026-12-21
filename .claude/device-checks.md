@@ -9,4 +9,7 @@ The `developer` agent adds items. `/device-check` runs them. Pending items never
 
 ## Pending
 
+- [ ] GT-11 (ios, android): open Exercises with the seeded database → sections load with correct names, counts and muscle badge colours (real SQLite joins), and "Other" is last
+- [ ] GT-11 (ios, android): expand a long section, scroll down, collapse it and expand another → the list does not jump to a wrong place, overlap rows or leave blank space
+
 ## Failed

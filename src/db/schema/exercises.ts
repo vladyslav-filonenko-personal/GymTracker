@@ -2,6 +2,7 @@ import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 import { disciplines } from './disciplines';
 import { equipment } from './equipment';
+import type { Muscle } from './muscles';
 import { trackingMetrics } from './tracking-metrics';
 
 export const exercises = sqliteTable('exercises', {
@@ -24,7 +25,12 @@ export const exercises = sqliteTable('exercises', {
 export type Exercise = typeof exercises.$inferSelect;
 export type NewExercise = typeof exercises.$inferInsert;
 
+export interface ExerciseMuscleDetails extends Muscle {
+  groupName: string; // name of the main muscle group; the muscle's own name when it is a main group
+}
+
 export interface ExerciseWithDetails extends Exercise {
+  disciplineName: string;
   equipmentName: string;
-  muscleNames: string[];
+  muscles: ExerciseMuscleDetails[];
 }

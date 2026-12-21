@@ -1,0 +1,120 @@
+import { ActivityIndicator } from 'react-native';
+
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import type { ExerciseWithDetails } from 'src/db/schema';
+import 'src/shared/localization';
+
+import { ExercisesList } from '../ExercisesList';
+
+const makeExercise = (
+  id: number,
+  name: string,
+  disciplineId: number,
+  disciplineName: string,
+): ExerciseWithDetails => ({
+  id,
+  name,
+  disciplineId,
+  disciplineName,
+  equipmentId: 1,
+  equipmentName: 'Barbell',
+  trackingMetricId: 1,
+  description: null,
+  createdAt: 1000,
+  updatedAt: 1000,
+  muscles: [],
+});
+
+const exercises = [
+  makeExercise(1, 'Run', 1, 'Cardio'),
+  makeExercise(2, 'Squat', 2, 'Strength training'),
+];
+
+describe('ExercisesList', () => {
+  it('should show collapsed sections', () => {
+    // Arrange & Act
+    render(<ExercisesList exercises={exercises} />);
+
+    // Assert
+    expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(2);
+    expect(screen.queryByText('Run')).toBeNull();
+  });
+
+  it('should toggle only the tapped section', () => {
+    // Arrange
+    render(<ExercisesList exercises={exercises} />);
+
+    // Act & Assert
+    fireEvent.press(screen.getByText('Cardio'));
+    expect(screen.getByText('Run')).toBeTruthy();
+    expect(screen.queryByText('Squat')).toBeNull();
+
+    fireEvent.press(screen.getByText('Cardio'));
+    expect(screen.queryByText('Run')).toBeNull();
+  });
+
+  it('should pass the tapped exercise to onExercisePress', () => {
+    // Arrange
+    const onExercisePress = jest.fn();
+
+    render(<ExercisesList exercises={exercises} onExercisePress={onExercisePress} />);
+    fireEvent.press(screen.getByText('Cardio'));
+
+    // Act
+    fireEvent.press(screen.getByText('Run'));
+
+    // Assert
+    expect(onExercisePress).toHaveBeenCalledTimes(1);
+    expect(onExercisePress).toHaveBeenCalledWith(exercises[0]);
+  });
+
+  it('should show the loading indicator during the first load', () => {
+    // Arrange & Act
+    const { UNSAFE_queryByType } = render(<ExercisesList exercises={[]} isLoading />);
+
+    // Assert
+    expect(UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+    expect(screen.queryByText('No exercises yet')).toBeNull();
+  });
+
+  it('should keep showing the sections while refetching or after a failed refetch', () => {
+    // Arrange
+    const { rerender, UNSAFE_queryByType } = render(<ExercisesList exercises={exercises} />);
+
+    fireEvent.press(screen.getByText('Cardio'));
+
+    // Act & Assert
+    rerender(<ExercisesList exercises={exercises} isLoading />);
+    expect(UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(screen.getByText('Run')).toBeTruthy();
+
+    rerender(<ExercisesList exercises={exercises} hasError />);
+    expect(screen.getByText('Run')).toBeTruthy();
+  });
+
+  it('should show the empty message when there are no exercises', () => {
+    // Arrange & Act
+    render(<ExercisesList exercises={[]} />);
+
+    // Assert
+    expect(screen.getByText('No exercises yet')).toBeTruthy();
+  });
+
+  it('should show an error message instead of the empty one when loading fails', () => {
+    // Arrange & Act
+    render(<ExercisesList exercises={[]} hasError />);
+
+    // Assert
+    expect(screen.getByText('Could not load exercises. Please try again later.')).toBeTruthy();
+    expect(screen.queryByText('No exercises yet')).toBeNull();
+  });
+
+  it('should match the snapshot of the empty state', () => {
+    // Arrange & Act
+    const { toJSON } = render(<ExercisesList exercises={[]} />);
+
+    // Assert
+    expect(toJSON()).toMatchSnapshot();
+  });
+});

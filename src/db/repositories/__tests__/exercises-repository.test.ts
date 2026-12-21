@@ -8,6 +8,7 @@ jest.mock('src/db/index', () => ({
     from: jest.fn(),
     where: jest.fn(),
     innerJoin: jest.fn(),
+    leftJoin: jest.fn(),
     orderBy: jest.fn(),
     insert: jest.fn(),
     transaction: jest.fn(),
@@ -23,11 +24,21 @@ jest.mock('drizzle-orm', () => ({
   eq: jest.fn((col, val) => ({ eq: col, val })),
 }));
 
+jest.mock('drizzle-orm/sqlite-core', () => ({
+  alias: jest.fn((_table: unknown, name: string) => ({ id: `${name}.id`, name: `${name}.name` })),
+}));
+
 jest.mock('src/db/schema', () => ({
-  exercises: { id: 'id', createdAt: 'createdAt', equipmentId: 'equipmentId' },
+  exercises: {
+    id: 'id',
+    createdAt: 'createdAt',
+    disciplineId: 'disciplineId',
+    equipmentId: 'equipmentId',
+  },
+  disciplines: { id: 'disciplines.id', name: 'disciplines.name' },
   equipment: { id: 'equipment.id', name: 'equipment.name' },
   exerciseMuscles: { exerciseId: 'em.exerciseId', muscleId: 'em.muscleId' },
-  muscles: { id: 'muscles.id', name: 'muscles.name' },
+  muscles: { id: 'muscles.id', name: 'muscles.name', parentId: 'muscles.parentId' },
 }));
 
 const mockDb = db as unknown as Record<string, jest.Mock>;
@@ -59,15 +70,23 @@ describe('exercisesRepository', () => {
     expect(mockDb.orderBy).toHaveBeenCalledWith({ desc: 'createdAt' });
   });
 
-  it('should return exercises with equipment name and grouped muscle names', async () => {
+  it('should return exercises with discipline, equipment and grouped muscle details', async () => {
     // Arrange
     mockDb.orderBy.mockResolvedValue([
-      { exercise: { id: 1, name: 'Bench' }, equipmentName: 'Barbell' },
-      { exercise: { id: 2, name: 'Plank' }, equipmentName: 'Bodyweight' },
+      {
+        exercise: { id: 1, name: 'Bench' },
+        disciplineName: 'Strength training',
+        equipmentName: 'Barbell',
+      },
+      {
+        exercise: { id: 2, name: 'Plank' },
+        disciplineName: 'Calisthenics',
+        equipmentName: 'Bodyweight',
+      },
     ]);
-    mockDb.innerJoin.mockReturnValueOnce(mockDb).mockResolvedValueOnce([
-      { exerciseId: 1, name: 'Upper Chest' },
-      { exerciseId: 1, name: 'Triceps' },
+    mockDb.leftJoin.mockResolvedValue([
+      { exerciseId: 1, id: 11, name: 'Upper Chest', parentId: 10, parentName: 'Chest' },
+      { exerciseId: 1, id: 20, name: 'Arms', parentId: null, parentName: null },
     ]);
 
     // Act
@@ -75,9 +94,32 @@ describe('exercisesRepository', () => {
 
     // Assert
     expect(result).toEqual([
-      { id: 1, name: 'Bench', equipmentName: 'Barbell', muscleNames: ['Upper Chest', 'Triceps'] },
-      { id: 2, name: 'Plank', equipmentName: 'Bodyweight', muscleNames: [] },
+      {
+        id: 1,
+        name: 'Bench',
+        disciplineName: 'Strength training',
+        equipmentName: 'Barbell',
+        muscles: [
+          { id: 11, name: 'Upper Chest', parentId: 10, groupName: 'Chest' },
+          { id: 20, name: 'Arms', parentId: null, groupName: 'Arms' },
+        ],
+      },
+      {
+        id: 2,
+        name: 'Plank',
+        disciplineName: 'Calisthenics',
+        equipmentName: 'Bodyweight',
+        muscles: [],
+      },
     ]);
+    expect(mockDb.innerJoin).toHaveBeenCalledWith(expect.anything(), {
+      eq: 'disciplineId',
+      val: 'disciplines.id',
+    });
+    expect(mockDb.leftJoin).toHaveBeenCalledWith(expect.anything(), {
+      eq: 'muscles.parentId',
+      val: 'muscle_groups.id',
+    });
   });
 
   it('should return the exercise found by id', async () => {

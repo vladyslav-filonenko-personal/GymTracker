@@ -5,3 +5,5 @@ export { default as WorkoutsIcon } from './workouts.svg';
 export { default as ExercisesIcon } from './exercises.svg';
 export { default as PlusIcon } from './plus.svg';
 export { default as ChevronLeftIcon } from './chevron-left.svg';
+export { default as ChevronDownIcon } from './chevron-down.svg';
+export { default as ChevronUpIcon } from './chevron-up.svg';

@@ -1,8 +1,11 @@
 import { desc, eq } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/sqlite-core';
 
 import { db } from '../index';
-import { equipment, exerciseMuscles, exercises, muscles } from '../schema';
-import type { Exercise, ExerciseWithDetails, NewExercise } from '../schema';
+import { disciplines, equipment, exerciseMuscles, exercises, muscles } from '../schema';
+import type { Exercise, ExerciseMuscleDetails, ExerciseWithDetails, NewExercise } from '../schema';
+
+const muscleGroups = alias(muscles, 'muscle_groups');
 
 export const exercisesRepository = {
   findAll: (): Promise<Exercise[]> =>
@@ -10,25 +13,41 @@ export const exercisesRepository = {
 
   findAllWithDetails: async (): Promise<ExerciseWithDetails[]> => {
     const rows = await db
-      .select({ exercise: exercises, equipmentName: equipment.name })
+      .select({
+        exercise: exercises,
+        disciplineName: disciplines.name,
+        equipmentName: equipment.name,
+      })
       .from(exercises)
+      .innerJoin(disciplines, eq(exercises.disciplineId, disciplines.id))
       .innerJoin(equipment, eq(exercises.equipmentId, equipment.id))
       .orderBy(desc(exercises.createdAt));
     const muscleRows = await db
-      .select({ exerciseId: exerciseMuscles.exerciseId, name: muscles.name })
+      .select({
+        exerciseId: exerciseMuscles.exerciseId,
+        id: muscles.id,
+        name: muscles.name,
+        parentId: muscles.parentId,
+        parentName: muscleGroups.name,
+      })
       .from(exerciseMuscles)
-      .innerJoin(muscles, eq(exerciseMuscles.muscleId, muscles.id));
+      .innerJoin(muscles, eq(exerciseMuscles.muscleId, muscles.id))
+      .leftJoin(muscleGroups, eq(muscles.parentId, muscleGroups.id));
 
-    const musclesByExercise = new Map<number, string[]>();
+    const musclesByExercise = new Map<number, ExerciseMuscleDetails[]>();
 
-    for (const { exerciseId, name } of muscleRows) {
-      musclesByExercise.set(exerciseId, [...(musclesByExercise.get(exerciseId) ?? []), name]);
+    for (const { exerciseId, parentName, ...muscle } of muscleRows) {
+      musclesByExercise.set(exerciseId, [
+        ...(musclesByExercise.get(exerciseId) ?? []),
+        { ...muscle, groupName: parentName ?? muscle.name },
+      ]);
     }
 
-    return rows.map(({ exercise, equipmentName }) => ({
+    return rows.map(({ exercise, disciplineName, equipmentName }) => ({
       ...exercise,
+      disciplineName,
       equipmentName,
-      muscleNames: musclesByExercise.get(exercise.id) ?? [],
+      muscles: musclesByExercise.get(exercise.id) ?? [],
     }));
   },
 
