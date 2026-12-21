@@ -1,0 +1,80 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`SearchInput should match the snapshot 1`] = `
+<View
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "#2A2A2F",
+      "borderRadius": 8,
+      "flex": 1,
+      "flexDirection": "row",
+      "minHeight": 48,
+      "paddingLeft": 12,
+    }
+  }
+>
+  <TextInput
+    accessibilityLabel="Search exercises"
+    autoCapitalize="none"
+    autoCorrect={false}
+    onChangeText={[MockFunction]}
+    placeholder="Search exercises"
+    placeholderTextColor="#888896"
+    returnKeyType="search"
+    style={
+      {
+        "alignSelf": "stretch",
+        "color": "#F0F0F2",
+        "flex": 1,
+        "fontSize": 16,
+        "fontWeight": "400",
+        "paddingHorizontal": 8,
+        "paddingVertical": 0,
+      }
+    }
+    value="press"
+  />
+  <View
+    accessibilityLabel="Clear search"
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "alignItems": "center",
+        "height": 48,
+        "justifyContent": "center",
+        "width": 48,
+      }
+    }
+  />
+</View>
+`;

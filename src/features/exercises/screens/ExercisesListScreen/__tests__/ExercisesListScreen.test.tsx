@@ -17,6 +17,7 @@ const mockHook = (overrides: Record<string, unknown> = {}) => {
   (useExercisesListScreen as jest.Mock).mockReturnValue({
     exercises: [],
     isLoading: false,
+    error: null,
     openCreate: mockOpenCreate,
     ...overrides,
   });
@@ -32,7 +33,8 @@ const exercise = (id: number, name: string) => ({
   createdAt: 1000,
   updatedAt: 1000,
   equipmentName: 'Barbell',
-  muscleNames: ['Lats'],
+  disciplineName: 'Strength training',
+  muscles: [{ id: 1, name: 'Lats', parentId: 2, groupName: 'Back' }],
 });
 
 describe('ExercisesListScreen', () => {
@@ -62,18 +64,30 @@ describe('ExercisesListScreen', () => {
     expect(screen.getByText('No exercises yet')).toBeTruthy();
   });
 
-  it('should render exercise names, equipment and muscles when exercises are present', () => {
+  it('should show an error message when loading failed', () => {
     // Arrange
-    mockHook({ exercises: [exercise(1, 'Bench Press'), exercise(2, 'Pull-Up')] });
+    mockHook({ error: 'DB error' });
 
     // Act
     render(<ExercisesListScreen />);
 
     // Assert
+    expect(screen.getByText('Could not load exercises. Please try again later.')).toBeTruthy();
+  });
+
+  it('should show exercises that are not tappable after their section is expanded', () => {
+    // Arrange
+    mockHook({ exercises: [exercise(1, 'Bench Press'), exercise(2, 'Pull-Up')] });
+    render(<ExercisesListScreen />);
+
+    // Act
+    fireEvent.press(screen.getByText('Strength training'));
+
+    // Assert
     expect(screen.getByText('Bench Press')).toBeTruthy();
     expect(screen.getByText('Pull-Up')).toBeTruthy();
-    expect(screen.getAllByText('Barbell')).toHaveLength(2);
     expect(screen.getAllByText('Lats')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /Bench Press/ })).toBeNull();
   });
 
   it('should render the "Exercises" header', () => {

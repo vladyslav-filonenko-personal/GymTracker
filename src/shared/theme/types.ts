@@ -30,10 +30,21 @@ export interface Colors {
   overlay: {
     subtle: string;
     border: string;
+    backdrop: string;
   };
   static: {
     white: string;
     black: string;
+  };
+  muscleGroup: {
+    back: string;
+    chest: string;
+    core: string;
+    arms: string;
+    legs: string;
+    shoulders: string;
+    neck: string;
+    fullBody: string;
   };
 }
 

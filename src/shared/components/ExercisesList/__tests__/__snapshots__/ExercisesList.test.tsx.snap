@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`ExercisesList should match the snapshot of the empty state 1`] = `
+<View
+  style={
+    {
+      "alignItems": "center",
+      "flex": 1,
+      "justifyContent": "center",
+    }
+  }
+>
+  <Text
+    style={
+      {
+        "color": "#555560",
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    No exercises yet
+  </Text>
+</View>
+`;

@@ -7,8 +7,12 @@ import { useExercisesStore } from 'src/features/exercises/store';
 
 export const useExercisesListScreen = () => {
   const navigation = useNavigation();
-  const { exercises, isLoading } = useExercisesStore(
-    useShallow(state => ({ exercises: state.exercises, isLoading: state.isLoading })),
+  const { exercises, isLoading, error } = useExercisesStore(
+    useShallow(state => ({
+      exercises: state.exercises,
+      isLoading: state.isLoading,
+      error: state.error,
+    })),
   );
   const fetchExercises = useExercisesStore(state => state.fetchExercises);
 
@@ -23,5 +27,5 @@ export const useExercisesListScreen = () => {
     });
   };
 
-  return { exercises, isLoading, openCreate };
+  return { exercises, isLoading, error, openCreate };
 };

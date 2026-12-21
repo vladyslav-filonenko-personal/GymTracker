@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`CountBadge should match the snapshot 1`] = `
+<View
+  pointerEvents="none"
+  style={
+    {
+      "alignItems": "center",
+      "backgroundColor": "#C8FF00",
+      "borderRadius": 9999,
+      "justifyContent": "center",
+      "minHeight": 20,
+      "minWidth": 20,
+      "paddingHorizontal": 4,
+      "position": "absolute",
+      "right": -4,
+      "top": -8,
+    }
+  }
+>
+  <Text
+    style={
+      {
+        "color": "#000000",
+        "fontSize": 12,
+        "fontWeight": "700",
+      }
+    }
+  >
+    3
+  </Text>
+</View>
+`;

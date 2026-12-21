@@ -1,0 +1,221 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`MuscleGroupCard should match the snapshot 1`] = `
+<View
+  style={
+    {
+      "backgroundColor": "#161618",
+      "borderColor": "rgba(255, 255, 255, 0.08)",
+      "borderRadius": 12,
+      "borderWidth": 1,
+    }
+  }
+>
+  <View
+    style={
+      {
+        "alignItems": "center",
+        "flexDirection": "row",
+      }
+    }
+  >
+    <View
+      accessibilityRole="checkbox"
+      accessibilityState={
+        {
+          "busy": undefined,
+          "checked": true,
+          "disabled": undefined,
+          "expanded": undefined,
+          "selected": undefined,
+        }
+      }
+      accessibilityValue={
+        {
+          "max": undefined,
+          "min": undefined,
+          "now": undefined,
+          "text": undefined,
+        }
+      }
+      accessible={true}
+      collapsable={false}
+      focusable={true}
+      onBlur={[Function]}
+      onClick={[Function]}
+      onFocus={[Function]}
+      onResponderGrant={[Function]}
+      onResponderMove={[Function]}
+      onResponderRelease={[Function]}
+      onResponderTerminate={[Function]}
+      onResponderTerminationRequest={[Function]}
+      onStartShouldSetResponder={[Function]}
+      style={
+        {
+          "alignItems": "center",
+          "flex": 1,
+          "flexDirection": "row",
+          "gap": 12,
+          "minHeight": 56,
+          "paddingLeft": 16,
+        }
+      }
+    >
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "backgroundColor": "#FF5A36",
+            "borderColor": "#FF5A36",
+            "borderRadius": 9999,
+            "borderWidth": 2,
+            "height": 24,
+            "justifyContent": "center",
+            "width": 24,
+          }
+        }
+      />
+      <View
+        style={
+          {
+            "borderColor": "#FF5A36",
+            "borderRadius": 9999,
+            "borderWidth": 1,
+            "paddingHorizontal": 8,
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#FF5A36",
+              "fontSize": 12,
+              "fontWeight": "600",
+            }
+          }
+        >
+          Chest
+        </Text>
+      </View>
+    </View>
+    <View
+      accessibilityLabel="Hide specific muscles: Chest"
+      accessibilityRole="button"
+      accessibilityState={
+        {
+          "busy": undefined,
+          "checked": undefined,
+          "disabled": undefined,
+          "expanded": true,
+          "selected": undefined,
+        }
+      }
+      accessibilityValue={
+        {
+          "max": undefined,
+          "min": undefined,
+          "now": undefined,
+          "text": undefined,
+        }
+      }
+      accessible={true}
+      collapsable={false}
+      focusable={true}
+      onBlur={[Function]}
+      onClick={[Function]}
+      onFocus={[Function]}
+      onResponderGrant={[Function]}
+      onResponderMove={[Function]}
+      onResponderRelease={[Function]}
+      onResponderTerminate={[Function]}
+      onResponderTerminationRequest={[Function]}
+      onStartShouldSetResponder={[Function]}
+      style={
+        {
+          "alignItems": "center",
+          "height": 56,
+          "justifyContent": "center",
+          "width": 56,
+        }
+      }
+    />
+  </View>
+  <View
+    style={
+      {
+        "paddingBottom": 8,
+        "paddingLeft": 48,
+        "paddingRight": 16,
+      }
+    }
+  >
+    <View
+      accessibilityRole="checkbox"
+      accessibilityState={
+        {
+          "busy": undefined,
+          "checked": false,
+          "disabled": undefined,
+          "expanded": undefined,
+          "selected": undefined,
+        }
+      }
+      accessibilityValue={
+        {
+          "max": undefined,
+          "min": undefined,
+          "now": undefined,
+          "text": undefined,
+        }
+      }
+      accessible={true}
+      collapsable={false}
+      focusable={true}
+      onBlur={[Function]}
+      onClick={[Function]}
+      onFocus={[Function]}
+      onResponderGrant={[Function]}
+      onResponderMove={[Function]}
+      onResponderRelease={[Function]}
+      onResponderTerminate={[Function]}
+      onResponderTerminationRequest={[Function]}
+      onStartShouldSetResponder={[Function]}
+      style={
+        {
+          "alignItems": "center",
+          "flexDirection": "row",
+          "gap": 12,
+          "minHeight": 48,
+        }
+      }
+    >
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "backgroundColor": "transparent",
+            "borderColor": "#555560",
+            "borderRadius": 9999,
+            "borderWidth": 2,
+            "height": 24,
+            "justifyContent": "center",
+            "width": 24,
+          }
+        }
+      />
+      <Text
+        style={
+          {
+            "color": "#F0F0F2",
+            "flex": 1,
+            "fontSize": 16,
+            "fontWeight": "400",
+          }
+        }
+      >
+        Upper Chest
+      </Text>
+    </View>
+  </View>
+</View>
+`;

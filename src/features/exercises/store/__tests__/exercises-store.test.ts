@@ -36,8 +36,9 @@ describe('useExercisesStore', () => {
         description: null,
         createdAt: 1000,
         updatedAt: 1000,
+        disciplineName: 'Strength training',
         equipmentName: 'Barbell',
-        muscleNames: ['Upper Chest'],
+        muscles: [{ id: 11, name: 'Upper Chest', parentId: 10, groupName: 'Chest' }],
       },
     ];
 

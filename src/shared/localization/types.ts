@@ -13,6 +13,21 @@ export interface Translations {
   exercises: {
     title: string;
     empty: string;
+    listError: string;
+    searchPlaceholder: string;
+    clearSearch: string;
+    noResults: string;
+    showAll: string;
+    filters: {
+      title: string;
+      active: string;
+      clearAll: string;
+      close: string;
+      apply: string;
+      expandGroup: string;
+      collapseGroup: string;
+      retry: string;
+    };
     create: string;
     createTitle: string;
     name: string;

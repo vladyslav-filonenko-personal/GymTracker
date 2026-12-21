@@ -4,8 +4,8 @@ History of `/pipeline-audit`. Newest entry first.
 
 ## Open questions
 
-- Are the slice limits right (about 15 criteria, 15 changed files)? They are estimates; check them against the first sliced stories (GT-11, GT-13, GT-14).
-- Should repositories, migrations and seeds be tested against a real in-memory SQLite in Node? It needs a dev dependency. Decide before GT-13, the story with the schema changes.
+- Are the slice limits right (about 15 criteria, 15 changed files)? They are estimates; check them against the first sliced stories (GT-11, GT-14, GT-15).
+- Should repositories, migrations and seeds be tested against a real in-memory SQLite in Node? It needs a dev dependency. Decide before GT-14, the story with the schema changes.
 - Is Sonnet strong enough for the `code-reviewer`? No review has been measured yet.
 
 ## Rejected ideas
@@ -26,7 +26,7 @@ History of `/pipeline-audit`. Newest entry first.
 |---|---|
 | Largest session (GT-7 refactor, main session, no subagents) | 66 turns, peak context 279K, cache read 13.3M, output 108K |
 | `/ba` session for four stories | 31 turns, peak context 168K, cache read 3.9M, output 39K |
-| Criteria per story | GT-11: 31, GT-12: 20, GT-13: 19, GT-14: 33 |
+| Criteria per story | GT-11: 31, GT-13: 20, GT-14: 19, GT-15: 33 |
 | Tests | 36 suites, 181 tests, 3 to 15 s |
 | `npx tsc --noEmit` | passes, 12 s |
 | `team-lead` skill | 11.9 KB before, under 6 KB after |
