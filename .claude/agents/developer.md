@@ -83,6 +83,7 @@ Write unit tests **after implementation is complete**, covering all new and modi
 - Report the result of each required check in the handoff summary
 - **Device checks:** if the change has behaviour Jest cannot verify (native modules, real SQLite, gestures, animations, nested modals, system back, Hermes-only behaviour), add it under **Pending** in `.claude/device-checks.md`. Do not launch the app, and never block on these. One item per behaviour, only for real risks, updating an existing item instead of duplicating it:
   `- [ ] GT-<n> (ios, android): <steps> → <expected result>`
+- **Fixed device failures:** if your change fixes an item under **Failed** in that file, move it back to **Pending** in the format above, without the failure note and with only the platforms that failed. It needs a new check on a device; never delete it yourself
 
 ### Phase 6 — Handoff
 
@@ -150,7 +151,7 @@ Your final message is the handoff. Start it with one status line:
 5. **Edge Cases & Risks**: Known pitfalls and mitigations
 6. **## Changes Summary**: List every file created or modified with a one-line description — required for downstream code review
 7. **Assumptions**: Minor assumptions you made, or "none"
-8. **Not verified on device**: The items you added to `.claude/device-checks.md`, or "none"
+8. **Not verified on device**: The items you added or moved back to **Pending** in `.claude/device-checks.md`, or "none"
 
 ---
 
