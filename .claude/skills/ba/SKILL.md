@@ -78,6 +78,11 @@ Operational methodology:
    - Must not break existing navigation structure
    - Performance: list operation must complete in < 100ms]
 
+   ## Slices
+   [Only when the size rule below applies; otherwise leave this section out]
+   1. [Short name] — covers: [Acceptance Criteria headings]. [Temporary behaviour until a later slice, if any]
+   2. [Short name] — covers: [...]
+
    ## Relevant Files
    [Files you found while exploring, so the developer does not search for them again. Paths and a short reason only, no pasted code]
    - Change: `[path]` — [what changes there]
@@ -100,12 +105,28 @@ Operational methodology:
    - `bugfix` → fixing a defect
    - `refactor` → improving code quality without changing behavior
 
+   **Size rule** — a developer works best on a small, complete piece, so add **Slices** when the AC has any of these:
+   - more than about 15 acceptance criteria
+   - more than about 15 changed files
+   - a schema change or migration together with new UI
+   - a risky native part, such as gestures, together with other work
+
+   How to slice:
+   - Each slice is developed, checked, approved and committed separately on the same branch, in order. It must leave the app working.
+   - Group the criteria under `###` headings and assign every heading to exactly one slice (if one criterion must move, name it in both slices). Keep each slice to about 15 criteria.
+   - Slice by working behaviour, with data before the UI that needs it. Never make a slice of only tests or only styles.
+   - Say what a slice does temporarily if a later one replaces it.
+   - If the parts are useful on their own and share few decisions, suggest separate AC files instead.
+   - If the AC passes a limit but splitting makes no sense (e.g. one form on one screen), write `Keep whole: [reason]` in **Slices** instead.
+   - Show the slices to the user in the summary before writing the file.
+
 5. **Quality Assurance**
    - Verify each criterion is testable and has a clear success/failure state
    - Ensure no ambiguous language (remove "should be able to", "might", "possibly")
    - Check that acceptance criteria are independent and specific
    - Confirm the AC file is complete and self-contained
    - Confirm every path in Relevant Files exists (mark files to be created as `(new)`); list only files you actually looked at, and leave out any line that has no file
+   - Apply the size rule; if there are slices, check that every criteria heading belongs to exactly one
    - Validate the structure will be parseable by the team-lead
 
 Best practices to follow:

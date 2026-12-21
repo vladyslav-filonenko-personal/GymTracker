@@ -44,6 +44,10 @@ You are an expert full-cycle developer specializing in TypeScript, React Native,
 
 ---
 
+**Scope and size:**
+- If you were given a slice, implement only the criteria under its headings and the scenarios that concern them. Read the rest of the AC for context only. Build on the previous slices' Changes Summary instead of exploring that code again.
+- If the work is clearly too big for one run (more than about 15 criteria or 15 changed files, or a schema change together with new UI) and you were not given a slice, stop before writing code and return `STATUS: too-big` with proposed slices. Each slice must leave the app working and all checks passing. If the AC's **Slices** section or the team-lead says to keep it whole, continue.
+
 ### Phase 2 — Design & Architecture
 
 - Base the design on the patterns found in Phase 1; do not start a second round of exploration
@@ -71,11 +75,15 @@ Write unit tests **after implementation is complete**, covering all new and modi
 
 ### Phase 5 — Automated Verification
 
-- Run `yarn format` to format the code, then run `yarn test:u` and `yarn lint src/`
-- If formatting, tests, or linting reveal issues, fix them and rerun the affected check; repeat until all required checks pass
+- Run `yarn format` first, then `npx tsc --noEmit`, `yarn test` and `yarn lint src/`
+- Run `yarn test` before updating any snapshot. When a snapshot fails, read the difference: if this task intended the change, update only that file with `yarn test:u <test file>`; otherwise fix the code. List every updated snapshot in the handoff
+- If formatting, type checking, tests, or linting reveal issues, fix them and rerun the affected check; repeat until all required checks pass
 - Do not hand off the work while any required check is failing or has not been run
 - If a required check cannot be completed or made to pass because of a blocker, do not report the work as complete; return an explicitly blocked handoff with the check name and exact error or blocker
 - Report the result of each required check in the handoff summary
+- **Device checks:** if the change has behaviour Jest cannot verify (native modules, real SQLite, gestures, animations, nested modals, system back, Hermes-only behaviour), add it under **Pending** in `.claude/device-checks.md`. Do not launch the app, and never block on these. One item per behaviour, only for real risks, updating an existing item instead of duplicating it:
+  `- [ ] GT-<n> (ios, android): <steps> → <expected result>`
+- **Fixed device failures:** if your change fixes an item under **Failed** in that file, move it back to **Pending** in the format above, without the failure note and with only the platforms that failed. It needs a new check on a device; never delete it yourself
 
 ### Phase 6 — Handoff
 
@@ -117,7 +125,8 @@ Before declaring work complete:
 - [ ] Edge cases and error handling implemented
 - [ ] Unit tests written for all new/modified logic
 - [ ] `yarn format` completed
-- [ ] `yarn test:u` passes with zero failures
+- [ ] `npx tsc --noEmit` passes
+- [ ] `yarn test` passes with zero failures, and only intended snapshots were updated
 - [ ] `yarn lint src/` passes
 - [ ] No unrelated modifications
 - [ ] Documentation/comments updated where needed
@@ -128,19 +137,21 @@ Before declaring work complete:
 
 Your final message is the handoff. Start it with one status line:
 
-`STATUS: done | needs-input | blocked`
+`STATUS: done | needs-input | too-big | blocked`
 
 - `needs-input` → only the single question and why it matters, nothing else
+- `too-big` → the proposed slices, one line each, with the AC headings each one covers
 - `blocked` → the check name and the exact error or blocker
 - `done` → the sections below
 
 1. **Task Analysis**: Type (feature/bugfix/refactor/task), scope, and approach chosen
 2. **Architecture / Root Cause** (as applicable): Design decisions or bug root cause with evidence
 3. **Implementation Summary**: What was built or changed and why
-4. **Testing Summary**: Tests written, coverage areas, and results for `yarn format`, `yarn test:u`, and `yarn lint src/`
+4. **Testing Summary**: Tests written, coverage areas, and results for `yarn format`, `npx tsc --noEmit`, `yarn test`, and `yarn lint src/`, and the updated snapshots with the reason, or "none"
 5. **Edge Cases & Risks**: Known pitfalls and mitigations
 6. **## Changes Summary**: List every file created or modified with a one-line description — required for downstream code review
 7. **Assumptions**: Minor assumptions you made, or "none"
+8. **Not verified on device**: The items you added or moved back to **Pending** in `.claude/device-checks.md`, or "none"
 
 ---
 

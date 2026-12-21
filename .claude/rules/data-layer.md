@@ -47,7 +47,7 @@ src/db/
 
 ## Migrations
 1. Edit the schema in `src/db/schema/`
-2. Run `npx drizzle-kit generate` in a real terminal (needs a TTY — it hangs in scripts)
+2. Run `npx drizzle-kit generate`. New tables generate without questions. When a table both loses and gains columns, or tables are removed and added together, drizzle-kit asks about renames and needs a real terminal: if that happens, do not write the migration by hand — ask the user to run it
 3. Choose **"create column"** for new fields — "rename" only for an actual rename
 4. Clear app data on the device/simulator and relaunch (no rebuild needed)
 
