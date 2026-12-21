@@ -9,3 +9,5 @@ export { default as ChevronDownIcon } from './chevron-down.svg';
 export { default as ChevronUpIcon } from './chevron-up.svg';
 export { default as SearchIcon } from './search.svg';
 export { default as CloseIcon } from './close.svg';
+export { default as FilterIcon } from './filter.svg';
+export { default as CheckIcon } from './check.svg';

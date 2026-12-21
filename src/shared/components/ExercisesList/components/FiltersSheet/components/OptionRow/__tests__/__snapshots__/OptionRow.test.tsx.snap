@@ -1,0 +1,71 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`OptionRow should match the snapshot 1`] = `
+<View
+  accessibilityRole="checkbox"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": true,
+      "disabled": undefined,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    {
+      "alignItems": "center",
+      "flexDirection": "row",
+      "gap": 12,
+      "minHeight": 48,
+    }
+  }
+>
+  <View
+    style={
+      {
+        "alignItems": "center",
+        "backgroundColor": "#C8FF00",
+        "borderColor": "#C8FF00",
+        "borderRadius": 9999,
+        "borderWidth": 2,
+        "height": 24,
+        "justifyContent": "center",
+        "width": 24,
+      }
+    }
+  />
+  <Text
+    style={
+      {
+        "color": "#F0F0F2",
+        "flex": 1,
+        "fontSize": 16,
+        "fontWeight": "400",
+      }
+    }
+  >
+    Barbell
+  </Text>
+</View>
+`;

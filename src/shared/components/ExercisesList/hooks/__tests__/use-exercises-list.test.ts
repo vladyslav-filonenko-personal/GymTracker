@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import type { ExerciseWithDetails } from 'src/db/schema';
-import { getRowKey } from 'src/shared/components/ExercisesList/helpers';
+import { createEmptyFilters, getRowKey } from 'src/shared/components/ExercisesList/helpers';
 import type { ExercisesListRow } from 'src/shared/components/ExercisesList/types';
 
 import { useExercisesList } from '../use-exercises-list';
@@ -75,6 +75,56 @@ describe('useExercisesList', () => {
       'exercise-1',
       'section-2',
     ]);
+  });
+
+  describe('filters', () => {
+    const cardioFilter = { ...createEmptyFilters(), discipline: new Set([1]) };
+    const keys = (rows: ExercisesListRow[]) => rows.map(getRowKey);
+
+    it('should show only matches in expanded sections and restore the earlier state', () => {
+      // Arrange
+      const { result } = renderList();
+
+      act(() => result.current.toggleSection(2));
+
+      // Act & Assert
+      act(() => result.current.applyFilters(cardioFilter));
+      expect(keys(result.current.rows)).toEqual(['section-1', 'exercise-1']);
+      expect(result.current.rows[0]).toMatchObject({ count: 1, isExpanded: true });
+
+      act(() => result.current.applyFilters(createEmptyFilters()));
+      expect(keys(result.current.rows)).toEqual(['section-1', 'section-2', 'exercise-2']);
+    });
+
+    it('should require both the query and the filters, and clear both with showAll', () => {
+      // Arrange
+      const { result } = renderList();
+
+      act(() => result.current.applyFilters(cardioFilter));
+
+      // Act & Assert
+      act(() => result.current.changeQuery('squat'));
+      expect(result.current.rows).toEqual([]);
+
+      act(() => result.current.showAll());
+      expect(result.current).toMatchObject({ query: '', filtersCount: 0 });
+      expect(keys(result.current.rows)).toEqual(['section-1', 'section-2']);
+    });
+
+    it('should keep a section collapsed by hand until the filters change', () => {
+      // Arrange
+      const { result } = renderList();
+
+      act(() => result.current.applyFilters(cardioFilter));
+      act(() => result.current.toggleSection(1));
+
+      // Act & Assert
+      act(() => result.current.applyFilters({ ...cardioFilter, discipline: new Set([1]) }));
+      expect(keys(result.current.rows)).toEqual(['section-1']);
+
+      act(() => result.current.applyFilters({ ...cardioFilter, equipment: new Set([1]) }));
+      expect(keys(result.current.rows)).toEqual(['section-1', 'exercise-1']);
+    });
   });
 
   describe('search', () => {

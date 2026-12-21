@@ -2,6 +2,7 @@ import { createStyles } from 'src/shared/utils';
 
 export const useStyles = createStyles(({ colors, spacing, radius, typography }) => ({
   container: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 48,

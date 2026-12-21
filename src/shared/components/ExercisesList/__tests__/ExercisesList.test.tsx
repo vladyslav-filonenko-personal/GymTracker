@@ -1,12 +1,24 @@
 import { ActivityIndicator } from 'react-native';
 
 import { FlashList } from '@shopify/flash-list';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitForElementToBeRemoved,
+} from '@testing-library/react-native';
 
+import { disciplinesRepository, equipmentRepository, musclesRepository } from 'src/db/repositories';
 import type { ExerciseWithDetails } from 'src/db/schema';
 import 'src/shared/localization';
 
 import { ExercisesList } from '../ExercisesList';
+
+jest.mock('src/db/repositories', () => ({
+  disciplinesRepository: { findAll: jest.fn() },
+  equipmentRepository: { findAll: jest.fn() },
+  musclesRepository: { findAll: jest.fn() },
+}));
 
 const makeExercise = (
   id: number,
@@ -139,6 +151,73 @@ describe('ExercisesList', () => {
     expect(screen.queryByText('No exercises found')).toBeNull();
     expect(screen.getByText('Cardio')).toBeTruthy();
     expect(screen.getByLabelText('Search exercises').props.value).toBe('');
+  });
+
+  describe('filters', () => {
+    beforeEach(() => {
+      jest.mocked(disciplinesRepository.findAll).mockResolvedValue([
+        { id: 1, name: 'Cardio' },
+        { id: 3, name: 'Yoga' },
+      ]);
+      jest.mocked(musclesRepository.findAll).mockResolvedValue([]);
+      jest.mocked(equipmentRepository.findAll).mockResolvedValue([]);
+    });
+
+    // The sheet slides out before it is removed.
+    const waitForSheetToClose = () =>
+      waitForElementToBeRemoved(() => screen.getByLabelText('Close filters'));
+
+    const openSheet = () => fireEvent.press(screen.getByRole('button', { name: 'Filters' }));
+
+    it('should change the list only after the filters are applied', async () => {
+      // Arrange
+      render(<ExercisesList exercises={exercises} />);
+      openSheet();
+
+      // Act & Assert
+      fireEvent.press(await screen.findByRole('checkbox', { name: 'Cardio' }));
+      expect(screen.getByText('Strength training')).toBeTruthy();
+
+      fireEvent.press(screen.getByText('Apply filters (1)'));
+      await waitForSheetToClose();
+      expect(screen.queryByText('Strength training')).toBeNull();
+      expect(screen.getByText('Run')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Filters', value: { text: '1' } })).toBeTruthy();
+    });
+
+    it('should discard unapplied changes when the sheet is closed', async () => {
+      // Arrange
+      render(<ExercisesList exercises={exercises} />);
+      openSheet();
+      fireEvent.press(await screen.findByRole('checkbox', { name: 'Cardio' }));
+
+      // Act
+      fireEvent.press(screen.getByLabelText('Close filters'));
+      await waitForSheetToClose();
+      openSheet();
+
+      // Assert
+      expect(await screen.findByRole('checkbox', { name: 'Cardio', checked: false })).toBeTruthy();
+      expect(screen.getByText('0 active')).toBeTruthy();
+      expect(screen.getByText('Strength training')).toBeTruthy();
+    });
+
+    it('should clear the filters with the button of "no results"', async () => {
+      // Arrange
+      render(<ExercisesList exercises={exercises} />);
+      openSheet();
+      fireEvent.press(await screen.findByRole('checkbox', { name: 'Yoga' }));
+      fireEvent.press(screen.getByText('Apply filters (1)'));
+      await waitForSheetToClose();
+      expect(screen.getByText('No exercises found')).toBeTruthy();
+
+      // Act
+      fireEvent.press(screen.getByText('Show all exercises'));
+
+      // Assert
+      expect(screen.getByText('Cardio')).toBeTruthy();
+      expect(screen.getByText('Strength training')).toBeTruthy();
+    });
   });
 
   it('should let taps through and hide the keyboard on scroll', () => {

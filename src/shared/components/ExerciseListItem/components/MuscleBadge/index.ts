@@ -1,1 +1,0 @@
-export { MuscleBadge } from './MuscleBadge';

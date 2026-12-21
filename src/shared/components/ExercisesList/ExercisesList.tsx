@@ -7,7 +7,7 @@ import type { ExerciseWithDetails } from 'src/db/schema';
 // Not from the src/shared/components barrel: it exports this component, which would be a cycle.
 import { ExerciseListItem } from 'src/shared/components/ExerciseListItem';
 
-import { NoResults, SearchInput, SectionHeader } from './components';
+import { FilterButton, FiltersSheet, NoResults, SearchInput, SectionHeader } from './components';
 import { getRowKey } from './helpers';
 import { useExercisesList } from './hooks';
 import { useStyles } from './styles';
@@ -32,8 +32,21 @@ export const ExercisesList = ({
 }: ExercisesListProps) => {
   const { t } = useTranslation();
   const { styles, colors } = useStyles({ topInset, bottomInset });
-  const { listRef, rows, query, changeQuery, clearQuery, toggleSection } =
-    useExercisesList(exercises);
+  const {
+    listRef,
+    rows,
+    query,
+    changeQuery,
+    clearQuery,
+    filters,
+    filtersCount,
+    isFiltersSheetOpen,
+    openFiltersSheet,
+    closeFiltersSheet,
+    applyFilters,
+    showAll,
+    toggleSection,
+  } = useExercisesList(exercises);
 
   const renderItem = ({ item }: { item: ExercisesListRow }) =>
     item.type === 'section' ? (
@@ -66,6 +79,8 @@ export const ExercisesList = ({
     <View style={styles.container}>
       <View style={styles.searchRow}>
         <SearchInput value={query} onChangeText={changeQuery} onClear={clearQuery} />
+
+        <FilterButton count={filtersCount} onPress={openFiltersSheet} />
       </View>
 
       <FlashList
@@ -78,11 +93,16 @@ export const ExercisesList = ({
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         keyExtractor={getRowKey}
-        ListEmptyComponent={<NoResults onShowAll={clearQuery} />}
+        ListEmptyComponent={<NoResults onShowAll={showAll} />}
         // Otherwise sections that return above the first visible one stay hidden above the viewport.
         maintainVisibleContentPosition={{ disabled: true }}
         renderItem={renderItem}
       />
+
+      {/* Mounted only while open, so every opening starts from the applied filters. */}
+      {isFiltersSheetOpen && (
+        <FiltersSheet appliedFilters={filters} onApply={applyFilters} onClose={closeFiltersSheet} />
+      )}
     </View>
   );
 };

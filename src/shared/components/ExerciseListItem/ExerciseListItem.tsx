@@ -1,8 +1,9 @@
 import { Pressable, Text, View } from 'react-native';
 
 import type { ExerciseWithDetails } from 'src/db/schema';
+// Not from the src/shared/components barrel: it exports this component, which would be a cycle.
+import { MuscleBadge } from 'src/shared/components/MuscleBadge';
 
-import { MuscleBadge } from './components';
 import { useStyles } from './styles';
 
 interface ExerciseListItemProps {

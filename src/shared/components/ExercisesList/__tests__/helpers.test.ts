@@ -1,8 +1,12 @@
 import type { ExerciseWithDetails } from 'src/db/schema';
 
 import {
+  areFiltersEqual,
   buildRows,
+  countFilters,
+  createEmptyFilters,
   filterByName,
+  filterByValues,
   getExpandedMatches,
   getRowKey,
   groupByDiscipline,
@@ -64,6 +68,67 @@ describe('filterByName', () => {
 
     // Assert
     expect(result.map(e => e.id)).toEqual(expected);
+  });
+});
+
+describe('filters', () => {
+  const CHEST = 10;
+  const UPPER_CHEST = 11;
+  const TRICEPS = 21;
+  const chest = { id: CHEST, name: 'Chest', parentId: null, groupName: 'Chest' };
+  const upperChest = { id: UPPER_CHEST, name: 'Upper Chest', parentId: CHEST, groupName: 'Chest' };
+  const triceps = { id: TRICEPS, name: 'Triceps', parentId: 20, groupName: 'Arms' };
+  const exercises: ExerciseWithDetails[] = [
+    { ...makeExercise(1, 'Push-Up', 1, 'Calisthenics'), equipmentId: 1, muscles: [chest] },
+    { ...makeExercise(2, 'Incline Press', 2, 'Strength'), equipmentId: 2, muscles: [upperChest] },
+    { ...makeExercise(3, 'Pushdown', 2, 'Strength'), equipmentId: 3, muscles: [triceps] },
+    { ...makeExercise(4, 'Run', 3, 'Cardio'), equipmentId: 1, muscles: [] },
+  ];
+  const makeFilters = (discipline: number[], muscle: number[], equipment: number[]) => ({
+    discipline: new Set(discipline),
+    muscle: new Set(muscle),
+    equipment: new Set(equipment),
+  });
+
+  it.each([
+    ['every exercise without values', makeFilters([], [], []), [1, 2, 3, 4]],
+    ['any value within a type', makeFilters([1, 3], [], []), [1, 4]],
+    ['every type with a selection', makeFilters([2], [], [2]), [2]],
+    ['no exercise when one type fails', makeFilters([3], [], [2]), []],
+    ['a main group with its specific muscles', makeFilters([], [CHEST], []), [1, 2]],
+    ['only the specific muscle', makeFilters([], [UPPER_CHEST], []), [2]],
+    [
+      'a group plus its own muscle like the group',
+      makeFilters([], [CHEST, UPPER_CHEST], []),
+      [1, 2],
+    ],
+    ['a group or another specific muscle', makeFilters([], [CHEST, TRICEPS], []), [1, 2, 3]],
+    ['all three types', makeFilters([1, 2], [CHEST], [1]), [1]],
+  ])('should match %s', (_, filters, expected) => {
+    // Arrange & Act
+    const result = filterByValues(exercises, filters);
+
+    // Assert
+    expect(result.map(({ id }) => id)).toEqual(expected);
+  });
+
+  it('should count the values of all types', () => {
+    // Arrange & Act & Assert
+    expect(countFilters(createEmptyFilters())).toBe(0);
+    expect(countFilters(makeFilters([1], [CHEST, UPPER_CHEST], [2]))).toBe(4);
+  });
+
+  it.each([
+    ['the same values in another order', makeFilters([], [2, 1], []), true],
+    ['other values', makeFilters([], [1, 3], []), false],
+    ['fewer values', makeFilters([], [1], []), false],
+    ['the same ids of another type', makeFilters([1, 2], [], []), false],
+  ])('should compare filters with %s', (_, other, expected) => {
+    // Arrange & Act
+    const result = areFiltersEqual(makeFilters([], [1, 2], []), other);
+
+    // Assert
+    expect(result).toBe(expected);
   });
 });
 

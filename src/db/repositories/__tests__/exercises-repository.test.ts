@@ -20,6 +20,7 @@ jest.mock('src/db/index', () => ({
 }));
 
 jest.mock('drizzle-orm', () => ({
+  asc: jest.fn(col => ({ asc: col })),
   desc: jest.fn(col => ({ desc: col })),
   eq: jest.fn((col, val) => ({ eq: col, val })),
 }));
@@ -50,6 +51,7 @@ describe('exercisesRepository', () => {
     mockDb.from.mockReturnValue(mockDb);
     mockDb.where.mockReturnValue(mockDb);
     mockDb.innerJoin.mockReturnValue(mockDb);
+    mockDb.leftJoin.mockReturnValue(mockDb);
     mockDb.update.mockReturnValue(mockDb);
     mockDb.set.mockReturnValue(mockDb);
     mockDb.delete.mockReturnValue(mockDb);
@@ -72,7 +74,7 @@ describe('exercisesRepository', () => {
 
   it('should return exercises with discipline, equipment and grouped muscle details', async () => {
     // Arrange
-    mockDb.orderBy.mockResolvedValue([
+    mockDb.orderBy.mockResolvedValueOnce([
       {
         exercise: { id: 1, name: 'Bench' },
         disciplineName: 'Strength training',
@@ -84,7 +86,7 @@ describe('exercisesRepository', () => {
         equipmentName: 'Bodyweight',
       },
     ]);
-    mockDb.leftJoin.mockResolvedValue([
+    mockDb.orderBy.mockResolvedValueOnce([
       { exerciseId: 1, id: 11, name: 'Upper Chest', parentId: 10, parentName: 'Chest' },
       { exerciseId: 1, id: 20, name: 'Arms', parentId: null, parentName: null },
     ]);
@@ -120,6 +122,7 @@ describe('exercisesRepository', () => {
       eq: 'muscles.parentId',
       val: 'muscle_groups.id',
     });
+    expect(mockDb.orderBy).toHaveBeenLastCalledWith({ asc: 'muscles.id' });
   });
 
   it('should return the exercise found by id', async () => {

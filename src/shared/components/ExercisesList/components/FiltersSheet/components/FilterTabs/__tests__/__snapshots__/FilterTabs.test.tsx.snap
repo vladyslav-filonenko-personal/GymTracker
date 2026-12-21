@@ -1,0 +1,277 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`FilterTabs should match the snapshot 1`] = `
+<View
+  accessibilityRole="tablist"
+  style={
+    {
+      "flexDirection": "row",
+      "gap": 12,
+      "paddingHorizontal": 16,
+      "paddingVertical": 12,
+    }
+  }
+>
+  <View
+    accessibilityLabel="Sport"
+    accessibilityRole="tab"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": false,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      [
+        {
+          "alignItems": "center",
+          "backgroundColor": "#2A2A2F",
+          "borderColor": "rgba(255, 255, 255, 0.08)",
+          "borderRadius": 9999,
+          "borderWidth": 1,
+          "flex": 1,
+          "justifyContent": "center",
+          "minHeight": 48,
+          "paddingHorizontal": 8,
+        },
+        false,
+      ]
+    }
+  >
+    <Text
+      numberOfLines={1}
+      style={
+        [
+          {
+            "color": "#888896",
+            "fontSize": 12,
+            "fontWeight": "700",
+            "textTransform": "uppercase",
+          },
+          false,
+        ]
+      }
+    >
+      Sport
+    </Text>
+  </View>
+  <View
+    accessibilityLabel="Muscles"
+    accessibilityRole="tab"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": true,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": "2",
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      [
+        {
+          "alignItems": "center",
+          "backgroundColor": "#2A2A2F",
+          "borderColor": "rgba(255, 255, 255, 0.08)",
+          "borderRadius": 9999,
+          "borderWidth": 1,
+          "flex": 1,
+          "justifyContent": "center",
+          "minHeight": 48,
+          "paddingHorizontal": 8,
+        },
+        {
+          "backgroundColor": "rgba(168, 217, 0, 0.4)",
+          "borderColor": "#C8FF00",
+        },
+      ]
+    }
+  >
+    <Text
+      numberOfLines={1}
+      style={
+        [
+          {
+            "color": "#888896",
+            "fontSize": 12,
+            "fontWeight": "700",
+            "textTransform": "uppercase",
+          },
+          {
+            "color": "#C8FF00",
+          },
+        ]
+      }
+    >
+      Muscles
+    </Text>
+    <View
+      pointerEvents="none"
+      style={
+        {
+          "alignItems": "center",
+          "backgroundColor": "#C8FF00",
+          "borderRadius": 9999,
+          "justifyContent": "center",
+          "minHeight": 20,
+          "minWidth": 20,
+          "paddingHorizontal": 4,
+          "position": "absolute",
+          "right": -4,
+          "top": -8,
+        }
+      }
+    >
+      <Text
+        style={
+          {
+            "color": "#000000",
+            "fontSize": 12,
+            "fontWeight": "700",
+          }
+        }
+      >
+        2
+      </Text>
+    </View>
+  </View>
+  <View
+    accessibilityLabel="Equipment"
+    accessibilityRole="tab"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": false,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": "1",
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      [
+        {
+          "alignItems": "center",
+          "backgroundColor": "#2A2A2F",
+          "borderColor": "rgba(255, 255, 255, 0.08)",
+          "borderRadius": 9999,
+          "borderWidth": 1,
+          "flex": 1,
+          "justifyContent": "center",
+          "minHeight": 48,
+          "paddingHorizontal": 8,
+        },
+        false,
+      ]
+    }
+  >
+    <Text
+      numberOfLines={1}
+      style={
+        [
+          {
+            "color": "#888896",
+            "fontSize": 12,
+            "fontWeight": "700",
+            "textTransform": "uppercase",
+          },
+          false,
+        ]
+      }
+    >
+      Equipment
+    </Text>
+    <View
+      pointerEvents="none"
+      style={
+        {
+          "alignItems": "center",
+          "backgroundColor": "#C8FF00",
+          "borderRadius": 9999,
+          "justifyContent": "center",
+          "minHeight": 20,
+          "minWidth": 20,
+          "paddingHorizontal": 4,
+          "position": "absolute",
+          "right": -4,
+          "top": -8,
+        }
+      }
+    >
+      <Text
+        style={
+          {
+            "color": "#000000",
+            "fontSize": 12,
+            "fontWeight": "700",
+          }
+        }
+      >
+        1
+      </Text>
+    </View>
+  </View>
+</View>
+`;

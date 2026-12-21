@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 
 import { db } from '../index';
@@ -32,7 +32,8 @@ export const exercisesRepository = {
       })
       .from(exerciseMuscles)
       .innerJoin(muscles, eq(exerciseMuscles.muscleId, muscles.id))
-      .leftJoin(muscleGroups, eq(muscles.parentId, muscleGroups.id));
+      .leftJoin(muscleGroups, eq(muscles.parentId, muscleGroups.id))
+      .orderBy(asc(muscles.id));
 
     const musclesByExercise = new Map<number, ExerciseMuscleDetails[]>();
 

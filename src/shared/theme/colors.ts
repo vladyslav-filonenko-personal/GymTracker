@@ -26,6 +26,7 @@ export const darkColors: Colors = {
   overlay: {
     subtle: 'rgba(255,255,255,0.06)',
     border: 'rgba(255,255,255,0.2)',
+    backdrop: 'rgba(0,0,0,0.6)',
   },
   static: {
     white: '#FFFFFF',
@@ -69,6 +70,7 @@ export const lightColors: Colors = {
   overlay: {
     subtle: 'rgba(0,0,0,0.04)',
     border: 'rgba(0,0,0,0.15)',
+    backdrop: 'rgba(0,0,0,0.4)',
   },
   static: {
     white: '#FFFFFF',

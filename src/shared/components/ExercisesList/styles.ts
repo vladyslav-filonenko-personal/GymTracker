@@ -9,6 +9,8 @@ export const useStyles = createStyles(
       flex: 1,
     },
     searchRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
       paddingTop: topInset,
       paddingBottom: spacing.sm,
     },

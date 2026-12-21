@@ -30,6 +30,7 @@ export interface Colors {
   overlay: {
     subtle: string;
     border: string;
+    backdrop: string;
   };
   static: {
     white: string;

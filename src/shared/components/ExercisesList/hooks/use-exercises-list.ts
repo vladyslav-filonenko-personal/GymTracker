@@ -8,11 +8,13 @@ import type { ExerciseWithDetails } from 'src/db/schema';
 import {
   buildRows,
   filterByName,
+  filterByValues,
   getExpandedMatches,
   groupByDiscipline,
   toggleId,
 } from '../helpers';
-import type { ExercisesListRow } from '../types';
+import type { ExerciseFilters, ExercisesListRow } from '../types';
+import { useExerciseFilters } from './use-exercise-filters';
 import { useExerciseSearch } from './use-exercise-search';
 
 interface UseExercisesListResult {
@@ -21,12 +23,19 @@ interface UseExercisesListResult {
   query: string;
   changeQuery: (query: string) => void;
   clearQuery: () => void;
+  filters: ExerciseFilters;
+  filtersCount: number;
+  isFiltersSheetOpen: boolean;
+  openFiltersSheet: () => void;
+  closeFiltersSheet: () => void;
+  applyFilters: (filters: ExerciseFilters) => void;
+  showAll: () => void;
   toggleSection: (disciplineId: number) => void;
 }
 
 export const useExercisesList = (exercises: ExerciseWithDetails[]): UseExercisesListResult => {
   const listRef = useRef<FlashListRef<ExercisesListRow>>(null);
-  // The user's own state of the full list. Searching never changes it, so it returns afterwards.
+  // The user's own state of the full list. Searching and filtering never change it, so it returns afterwards.
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<number>>(new Set());
   // Sections collapsed by hand among the matches, which are all expanded by default.
   const [collapsedMatchIds, setCollapsedMatchIds] = useState<ReadonlySet<number>>(new Set());
@@ -38,11 +47,20 @@ export const useExercisesList = (exercises: ExerciseWithDetails[]): UseExercises
   };
 
   const { query, normalizedQuery, changeQuery, clearQuery } = useExerciseSearch(resetMatchesView);
-  const isNarrowed = normalizedQuery !== '';
+  const {
+    filters,
+    filtersCount,
+    isFiltersSheetOpen,
+    openFiltersSheet,
+    closeFiltersSheet,
+    applyFilters,
+    clearFilters,
+  } = useExerciseFilters(resetMatchesView);
+  const isNarrowed = normalizedQuery !== '' || filtersCount > 0;
 
   const sections = useMemo(
-    () => groupByDiscipline(filterByName(exercises, normalizedQuery)),
-    [exercises, normalizedQuery],
+    () => groupByDiscipline(filterByName(filterByValues(exercises, filters), normalizedQuery)),
+    [exercises, filters, normalizedQuery],
   );
   const rows = useMemo(
     () =>
@@ -59,5 +77,24 @@ export const useExercisesList = (exercises: ExerciseWithDetails[]): UseExercises
     setIds(current => toggleId(current, disciplineId));
   };
 
-  return { listRef, rows, query, changeQuery, clearQuery, toggleSection };
+  const showAll = (): void => {
+    clearQuery();
+    clearFilters();
+  };
+
+  return {
+    listRef,
+    rows,
+    query,
+    changeQuery,
+    clearQuery,
+    filters,
+    filtersCount,
+    isFiltersSheetOpen,
+    openFiltersSheet,
+    closeFiltersSheet,
+    applyFilters,
+    showAll,
+    toggleSection,
+  };
 };

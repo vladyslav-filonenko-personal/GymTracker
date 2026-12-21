@@ -1,7 +1,7 @@
 import type { ExerciseWithDetails } from 'src/db/schema';
 
-import { OTHER_DISCIPLINE_NAME } from './constants';
-import type { ExercisesListRow, ExercisesSection } from './types';
+import { FILTER_TYPES, OTHER_DISCIPLINE_NAME } from './constants';
+import type { ExerciseFilters, ExercisesListRow, ExercisesSection } from './types';
 
 const compareNames = (a: string, b: string): number =>
   a.toLowerCase().localeCompare(b.toLowerCase());
@@ -22,6 +22,36 @@ export const filterByName = (
   normalizedQuery: string,
 ): ExerciseWithDetails[] =>
   exercises.filter(({ name }) => name.toLowerCase().includes(normalizedQuery));
+
+export const createEmptyFilters = (): ExerciseFilters => ({
+  discipline: new Set(),
+  muscle: new Set(),
+  equipment: new Set(),
+});
+
+export const countFilters = (filters: ExerciseFilters): number =>
+  FILTER_TYPES.reduce((total, type) => total + filters[type].size, 0);
+
+export const areFiltersEqual = (a: ExerciseFilters, b: ExerciseFilters): boolean =>
+  FILTER_TYPES.every(
+    type => a[type].size === b[type].size && [...a[type]].every(id => b[type].has(id)),
+  );
+
+// Any selected value of a type is enough (OR), but every type with a selection must match (AND).
+export const filterByValues = (
+  exercises: ExerciseWithDetails[],
+  { discipline, muscle, equipment }: ExerciseFilters,
+): ExerciseWithDetails[] =>
+  exercises.filter(
+    ({ disciplineId, equipmentId, muscles }) =>
+      (discipline.size === 0 || discipline.has(disciplineId)) &&
+      (equipment.size === 0 || equipment.has(equipmentId)) &&
+      (muscle.size === 0 ||
+        // A selected main group also matches its specific muscles.
+        muscles.some(
+          ({ id, parentId }) => muscle.has(id) || (parentId !== null && muscle.has(parentId)),
+        )),
+  );
 
 export const toggleId = (ids: ReadonlySet<number>, id: number): ReadonlySet<number> => {
   const next = new Set(ids);

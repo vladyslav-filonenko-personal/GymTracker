@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import 'jest-extended';
+import 'react-native-gesture-handler/jestSetup';
 import 'react-native-reanimated/mock';
 
 jest.mock('drizzle-orm/op-sqlite/migrator', () => ({
