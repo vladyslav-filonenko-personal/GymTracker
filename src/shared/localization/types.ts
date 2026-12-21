@@ -14,6 +14,10 @@ export interface Translations {
     title: string;
     empty: string;
     listError: string;
+    searchPlaceholder: string;
+    clearSearch: string;
+    noResults: string;
+    showAll: string;
     create: string;
     createTitle: string;
     name: string;

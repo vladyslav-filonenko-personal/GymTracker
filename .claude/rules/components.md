@@ -18,7 +18,7 @@ WorkoutCard/
   styles.ts           ← styles factory (if the component has styles)
   constants.ts        ← component-scoped constants
   helpers.ts          ← component-scoped pure helpers
-  hooks.ts            ← component-scoped hooks
+  hooks.ts            ← the component-scoped hook; for 2+ hooks use a hooks/ folder instead (see code-organization.md)
   types.ts            ← complex internal / exported API types
   index.ts            ← re-export (required, always .ts)
   __tests__/

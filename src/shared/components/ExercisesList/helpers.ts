@@ -14,6 +14,31 @@ const compareSections = (a: ExercisesSection, b: ExercisesSection): number => {
   return compareNames(a.title, b.title);
 };
 
+export const normalizeQuery = (query: string): string => query.trim().toLowerCase();
+
+// Expects a query from `normalizeQuery`; an empty one matches every exercise.
+export const filterByName = (
+  exercises: ExerciseWithDetails[],
+  normalizedQuery: string,
+): ExerciseWithDetails[] =>
+  exercises.filter(({ name }) => name.toLowerCase().includes(normalizedQuery));
+
+export const toggleId = (ids: ReadonlySet<number>, id: number): ReadonlySet<number> => {
+  const next = new Set(ids);
+
+  if (!next.delete(id)) {
+    next.add(id);
+  }
+
+  return next;
+};
+
+export const getExpandedMatches = (
+  sections: ExercisesSection[],
+  collapsedIds: ReadonlySet<number>,
+): ReadonlySet<number> =>
+  new Set(sections.map(({ disciplineId }) => disciplineId).filter(id => !collapsedIds.has(id)));
+
 export const groupByDiscipline = (exercises: ExerciseWithDetails[]): ExercisesSection[] => {
   const sections = new Map<number, ExercisesSection>();
 

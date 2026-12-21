@@ -27,7 +27,7 @@ export const ExercisesListScreen = () => {
         exercises={exercises}
         isLoading={isLoading}
         hasError={error !== null}
-        topInset={HEADER_HEIGHT + topInset}
+        topInset={HEADER_HEIGHT}
         bottomInset={TAB_BAR_HEIGHT + bottomInset}
       />
     </View>

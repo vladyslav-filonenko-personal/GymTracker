@@ -1,0 +1,80 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`NoResults should match the snapshot 1`] = `
+<View
+  style={
+    {
+      "alignItems": "center",
+      "gap": 16,
+      "paddingTop": 48,
+    }
+  }
+>
+  <Text
+    style={
+      {
+        "color": "#888896",
+        "fontSize": 16,
+        "fontWeight": "400",
+        "textAlign": "center",
+      }
+    }
+  >
+    No exercises found
+  </Text>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      {
+        "alignItems": "center",
+        "backgroundColor": "#C8FF00",
+        "borderRadius": 12,
+        "justifyContent": "center",
+        "minHeight": 48,
+        "paddingHorizontal": 20,
+      }
+    }
+  >
+    <Text
+      style={
+        {
+          "color": "#000000",
+          "fontSize": 16,
+          "fontWeight": "600",
+        }
+      }
+    >
+      Show all exercises
+    </Text>
+  </View>
+</View>
+`;

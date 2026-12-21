@@ -1,5 +1,6 @@
 import { ActivityIndicator } from 'react-native';
 
+import { FlashList } from '@shopify/flash-list';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import type { ExerciseWithDetails } from 'src/db/schema';
@@ -108,6 +109,47 @@ describe('ExercisesList', () => {
     // Assert
     expect(screen.getByText('Could not load exercises. Please try again later.')).toBeTruthy();
     expect(screen.queryByText('No exercises yet')).toBeNull();
+  });
+
+  it('should filter by the query and restore the list when it is cleared', () => {
+    // Arrange
+    render(<ExercisesList exercises={exercises} />);
+
+    // Act & Assert
+    fireEvent.changeText(screen.getByLabelText('Search exercises'), 'RUN');
+    expect(screen.getByText('Run')).toBeTruthy();
+    expect(screen.queryByText('Strength training')).toBeNull();
+
+    fireEvent.press(screen.getByLabelText('Clear search'));
+    expect(screen.getByLabelText('Search exercises').props.value).toBe('');
+    expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(2);
+  });
+
+  it('should replace the sections with "no results" and restore them with its button', () => {
+    // Arrange
+    render(<ExercisesList exercises={exercises} />);
+    fireEvent.changeText(screen.getByLabelText('Search exercises'), 'zzz');
+    expect(screen.getByText('No exercises found')).toBeTruthy();
+    expect(screen.queryByText('Cardio')).toBeNull();
+
+    // Act
+    fireEvent.press(screen.getByText('Show all exercises'));
+
+    // Assert
+    expect(screen.queryByText('No exercises found')).toBeNull();
+    expect(screen.getByText('Cardio')).toBeTruthy();
+    expect(screen.getByLabelText('Search exercises').props.value).toBe('');
+  });
+
+  it('should let taps through and hide the keyboard on scroll', () => {
+    // Arrange & Act
+    const { UNSAFE_getByType } = render(<ExercisesList exercises={exercises} />);
+
+    // Assert
+    expect(UNSAFE_getByType(FlashList).props).toMatchObject({
+      keyboardShouldPersistTaps: 'handled',
+      keyboardDismissMode: 'on-drag',
+    });
   });
 
   it('should match the snapshot of the empty state', () => {

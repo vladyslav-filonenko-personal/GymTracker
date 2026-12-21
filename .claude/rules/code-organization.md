@@ -22,11 +22,11 @@ Start next to the single consumer; promote only when a **second consumer** appea
 
 | Used by | Helper | Hook | Constant |
 |---|---|---|---|
-| 1 component/screen | `<Component>/helpers.ts` | `<Component>/hooks.ts` | `<Component>/constants.ts` |
+| 1 component/screen | `<Component>/helpers.ts` | one hook: `<Component>/hooks.ts`; 2+ hooks: `<Component>/hooks/<use-kebab-name>.ts` | `<Component>/constants.ts` |
 | 2+ components in one feature | `src/features/<name>/utils/<kebab-name>.ts` | `src/features/<name>/hooks/<use-kebab-name>.ts` | `src/features/<name>/constants.ts` |
 | 2+ features | `src/shared/utils/<kebab-name>.ts` | `src/shared/hooks/<use-kebab-name>.ts` | `src/shared/constants.ts` |
 
-Feature/shared `utils/` and `hooks/` folders re-export everything from an `index.ts`.
+`utils/` and `hooks/` folders re-export everything from an `index.ts`.
 
 ## Helpers
 ```ts
@@ -73,6 +73,7 @@ export const useWorkoutForm = () => {
 ```
 - Name starts with `use`; call hooks only at the top level
 - Screens and components stay thin: all non-JSX logic lives in a hook
+- One concern per hook: when a component's hook handles several (e.g. search and filters), split it into a `hooks/` folder with one hook per file, and let one main hook (`use<Component>`) combine them for the component. Never keep both `hooks.ts` and `hooks/`
 - Hooks may call repositories (or store actions) — components and screens never do; nothing outside `src/db/` imports `db`
 - Async data in a hook uses `data` / `isLoading` / `error` state, with `isLoading` reset in `finally`
 

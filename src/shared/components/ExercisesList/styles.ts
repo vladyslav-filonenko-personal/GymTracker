@@ -2,11 +2,17 @@ import { createStyles } from 'src/shared/utils';
 
 export const useStyles = createStyles(
   (
-    { colors, typography },
+    { colors, spacing, typography },
     { topInset, bottomInset }: { topInset: number; bottomInset: number },
   ) => ({
-    listContent: {
+    container: {
+      flex: 1,
+    },
+    searchRow: {
       paddingTop: topInset,
+      paddingBottom: spacing.sm,
+    },
+    listContent: {
       paddingBottom: bottomInset,
     },
     messageContainer: {

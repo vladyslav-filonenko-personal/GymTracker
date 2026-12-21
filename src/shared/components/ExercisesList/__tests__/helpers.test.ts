@@ -1,6 +1,14 @@
 import type { ExerciseWithDetails } from 'src/db/schema';
 
-import { buildRows, getRowKey, groupByDiscipline } from '../helpers';
+import {
+  buildRows,
+  filterByName,
+  getExpandedMatches,
+  getRowKey,
+  groupByDiscipline,
+  normalizeQuery,
+  toggleId,
+} from '../helpers';
 
 const makeExercise = (
   id: number,
@@ -19,6 +27,72 @@ const makeExercise = (
   createdAt: 1000,
   updatedAt: 1000,
   muscles: [],
+});
+
+describe('normalizeQuery', () => {
+  it.each([
+    ['  PRESS ', 'press'],
+    ['bench press', 'bench press'],
+    ['   ', ''],
+    ['', ''],
+  ])('should turn "%s" into "%s"', (query, expected) => {
+    // Arrange & Act
+    const result = normalizeQuery(query);
+
+    // Assert
+    expect(result).toBe(expected);
+  });
+});
+
+describe('filterByName', () => {
+  const exercises = [
+    makeExercise(1, 'Bench Press', 1, 'Strength training'),
+    makeExercise(2, 'Pressdown', 1, 'Strength training'),
+    makeExercise(3, 'Жим лежачи', 1, 'Strength training'),
+    makeExercise(4, 'Run', 2, 'Cardio'),
+  ];
+
+  it.each([
+    ['press', [1, 2]],
+    ['жим', [3]],
+    ['', [1, 2, 3, 4]],
+    ['cardio', []],
+    ['.*', []],
+  ])('should match "%s" anywhere in the name, ignoring case', (query, expected) => {
+    // Arrange & Act
+    const result = filterByName(exercises, query);
+
+    // Assert
+    expect(result.map(e => e.id)).toEqual(expected);
+  });
+});
+
+describe('toggleId', () => {
+  it('should add a missing id and remove an existing one without changing the input', () => {
+    // Arrange
+    const ids = new Set([1]);
+
+    // Act & Assert
+    expect([...toggleId(ids, 2)]).toEqual([1, 2]);
+    expect([...toggleId(ids, 1)]).toEqual([]);
+    expect([...ids]).toEqual([1]);
+  });
+});
+
+describe('getExpandedMatches', () => {
+  it('should return every section except the collapsed ones', () => {
+    // Arrange
+    const sections = groupByDiscipline([
+      makeExercise(1, 'Run', 1, 'Cardio'),
+      makeExercise(2, 'Squat', 2, 'Strength training'),
+    ]);
+
+    // Act
+    const result = getExpandedMatches(sections, new Set([2, 99]));
+
+    // Assert
+    expect([...result]).toEqual([1]);
+  });
 });
 
 describe('groupByDiscipline', () => {

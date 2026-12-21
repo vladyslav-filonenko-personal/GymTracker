@@ -7,7 +7,7 @@ import type { ExerciseWithDetails } from 'src/db/schema';
 // Not from the src/shared/components barrel: it exports this component, which would be a cycle.
 import { ExerciseListItem } from 'src/shared/components/ExerciseListItem';
 
-import { SectionHeader } from './components';
+import { NoResults, SearchInput, SectionHeader } from './components';
 import { getRowKey } from './helpers';
 import { useExercisesList } from './hooks';
 import { useStyles } from './styles';
@@ -32,7 +32,8 @@ export const ExercisesList = ({
 }: ExercisesListProps) => {
   const { t } = useTranslation();
   const { styles, colors } = useStyles({ topInset, bottomInset });
-  const { rows, toggleSection } = useExercisesList(exercises);
+  const { listRef, rows, query, changeQuery, clearQuery, toggleSection } =
+    useExercisesList(exercises);
 
   const renderItem = ({ item }: { item: ExercisesListRow }) =>
     item.type === 'section' ? (
@@ -62,14 +63,26 @@ export const ExercisesList = ({
   }
 
   return (
-    <FlashList
-      automaticallyAdjustsScrollIndicatorInsets={false}
-      scrollIndicatorInsets={{ top: topInset, bottom: bottomInset }}
-      contentContainerStyle={styles.listContent}
-      data={rows}
-      getItemType={item => item.type}
-      keyExtractor={getRowKey}
-      renderItem={renderItem}
-    />
+    <View style={styles.container}>
+      <View style={styles.searchRow}>
+        <SearchInput value={query} onChangeText={changeQuery} onClear={clearQuery} />
+      </View>
+
+      <FlashList
+        ref={listRef}
+        automaticallyAdjustsScrollIndicatorInsets={false}
+        scrollIndicatorInsets={{ bottom: bottomInset }}
+        contentContainerStyle={styles.listContent}
+        data={rows}
+        getItemType={item => item.type}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        keyExtractor={getRowKey}
+        ListEmptyComponent={<NoResults onShowAll={clearQuery} />}
+        // Otherwise sections that return above the first visible one stay hidden above the viewport.
+        maintainVisibleContentPosition={{ disabled: true }}
+        renderItem={renderItem}
+      />
+    </View>
   );
 };
