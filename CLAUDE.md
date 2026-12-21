@@ -87,7 +87,8 @@ Never `import React from 'react'` — import only named APIs (`import { useState
 ## Commands
 
 - Format: `yarn format`
-- Tests: `yarn test`, or `yarn test:u` to update snapshots
+- Types: `npx tsc --noEmit`
+- Tests: `yarn test`; update only intended snapshots with `yarn test:u <test file>`
 - Lint: `yarn lint src/`
 
 ## Git Conventions (enforced by husky hooks)
@@ -105,10 +106,12 @@ Never `import React from 'react'` — import only named APIs (`import { useState
 | Path-scoped rules (load automatically for matching files) | `.claude/rules/*.md` |
 | Skills | `.claude/skills/<name>/SKILL.md` |
 | Subagents | `.claude/agents/*.md` (`developer`, `code-reviewer`) |
+| Pending manual device checks (committed) | `.claude/device-checks.md` |
 | Acceptance-criteria files (git-ignored) | `.claude/AC/` |
 | Personal overrides (git-ignored) | `.claude/settings.local.json`, `CLAUDE.local.md` |
 
 ## Workflows
 
-- Requirements → AC file: `/ba <raw requirement>` grills you on open decisions (one question at a time, each with a recommended answer), then writes `.claude/AC/<branch>.md`.
-- AC → code → commit: `/team-lead <ac-file>.md` runs the `developer` subagent, asks whether to run the `code-reviewer` (skip it for small tasks to save tokens), then the user approval gate, then commit and push.
+- Requirements → AC file: `/ba <raw requirement>` grills you on open decisions (one question at a time, each with a recommended answer), then writes `.claude/AC/<branch>.md`. Big stories get a **Slices** section.
+- AC → code → commit: `/team-lead <ac-file>.md` runs a fresh `developer` subagent for each slice, with your approval and a commit after each. On the last slice it asks whether to run the `code-reviewer` (skip it for small tasks to save tokens).
+- Device checks (optional, manual): the `developer` lists what Jest cannot verify in `.claude/device-checks.md`; the user runs `/device-check [GT-<n>] [ios | android]` on a machine with a simulator, emulator or phone. Pending items never block a commit.
