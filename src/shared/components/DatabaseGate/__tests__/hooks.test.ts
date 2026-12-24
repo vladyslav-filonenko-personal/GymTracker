@@ -1,31 +1,31 @@
 import { renderHook, waitFor } from '@testing-library/react-native';
-import { useMigrations } from 'drizzle-orm/op-sqlite/migrator';
 
-import { initializeDatabase } from 'src/db';
+import { initializeDatabase, migrations, runMigrations } from 'src/db';
 
 import { useDatabaseSetup } from '../hooks';
 
 jest.mock('src/db', () => ({
-  db: {},
   migrations: {},
+  runMigrations: jest.fn(),
   initializeDatabase: jest.fn(),
 }));
 
 describe('useDatabaseSetup', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (useMigrations as jest.Mock).mockReturnValue({ success: true, error: undefined });
+    (runMigrations as jest.Mock).mockResolvedValue(undefined);
     (initializeDatabase as jest.Mock).mockResolvedValue(undefined);
   });
 
   it('should not be ready and not seed while migrations are pending', () => {
     // Arrange
-    (useMigrations as jest.Mock).mockReturnValue({ success: false, error: undefined });
+    (runMigrations as jest.Mock).mockReturnValue(new Promise(() => {}));
 
     // Act
     const { result } = renderHook(() => useDatabaseSetup());
 
     // Assert
+    expect(runMigrations).toHaveBeenCalledWith(migrations);
     expect(result.current.isReady).toBe(false);
     expect(initializeDatabase).not.toHaveBeenCalled();
   });
@@ -41,18 +41,19 @@ describe('useDatabaseSetup', () => {
     expect(result.current.error).toBeNull();
   });
 
-  it('should expose a migration error', () => {
+  it('should expose a migration error and not seed', async () => {
     // Arrange
     const error = new Error('migration failed');
 
-    (useMigrations as jest.Mock).mockReturnValue({ success: false, error });
+    (runMigrations as jest.Mock).mockRejectedValue(error);
 
     // Act
     const { result } = renderHook(() => useDatabaseSetup());
 
     // Assert
-    expect(result.current.error).toBe(error);
+    await waitFor(() => expect(result.current.error).toBe(error));
     expect(result.current.isReady).toBe(false);
+    expect(initializeDatabase).not.toHaveBeenCalled();
   });
 
   it('should expose a seeding error and stay not ready', async () => {

@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { useMigrations } from 'drizzle-orm/op-sqlite/migrator';
-
-import { db, initializeDatabase, migrations } from 'src/db';
+import { initializeDatabase, migrations, runMigrations } from 'src/db';
 
 interface DatabaseSetupState {
   isReady: boolean;
@@ -10,17 +8,15 @@ interface DatabaseSetupState {
 }
 
 export const useDatabaseSetup = (): DatabaseSetupState => {
-  const { success, error: migrationError } = useMigrations(db, migrations);
-  const [isSeeded, setIsSeeded] = useState(false);
-  const [seedError, setSeedError] = useState<Error | null>(null);
+  const [isReady, setIsReady] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    if (!success) return;
+    runMigrations(migrations)
+      .then(initializeDatabase)
+      .then(() => setIsReady(true))
+      .catch((e: unknown) => setError(e instanceof Error ? e : new Error(String(e))));
+  }, []);
 
-    initializeDatabase()
-      .then(() => setIsSeeded(true))
-      .catch((e: unknown) => setSeedError(e instanceof Error ? e : new Error(String(e))));
-  }, [success]);
-
-  return { isReady: success && isSeeded, error: migrationError ?? seedError };
+  return { isReady, error };
 };
