@@ -1,11 +1,8 @@
 import { useState } from 'react';
 
-import {
-  countFilters,
-  createEmptyFilters,
-  toggleId,
-} from 'src/shared/components/ExercisesList/helpers';
+import { countFilters, createEmptyFilters } from 'src/shared/components/ExercisesList/helpers';
 import type { ExerciseFilters, FilterType } from 'src/shared/components/ExercisesList/types';
+import { toggleId } from 'src/shared/utils';
 
 export interface UseFilterDraftResult {
   draft: ExerciseFilters;

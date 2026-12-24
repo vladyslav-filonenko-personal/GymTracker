@@ -114,6 +114,6 @@ export const exercisesRepository = {
 };
 ```
 
-- Writes spanning several tables go in one `db.transaction(async tx => { ... })` (see `createWithMuscles`)
+- Writes spanning several tables go in one `runInTransaction(async () => { ... })` from `src/db/init.ts` (see `createWithMuscles`). Never use `db.transaction`: with op-sqlite it commits without awaiting the async callback and never rolls back
 - Repositories let errors propagate; the calling store action catches them and sets `error`
 - Only stores and hooks call repositories — never components or screens

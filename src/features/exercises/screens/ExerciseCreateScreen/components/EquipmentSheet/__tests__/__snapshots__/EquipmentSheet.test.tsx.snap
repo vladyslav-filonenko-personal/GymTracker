@@ -1,0 +1,318 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`EquipmentSheet should mark the current item and have no confirm button 1`] = `
+<Modal
+  animationType="fade"
+  navigationBarTranslucent={true}
+  onRequestClose={[Function]}
+  statusBarTranslucent={true}
+  transparent={true}
+>
+  <View
+    style={
+      {
+        "backgroundColor": "rgba(0,0,0,0.6)",
+        "flex": 1,
+        "justifyContent": "flex-end",
+      }
+    }
+  >
+    <View
+      collapsable={false}
+      jestAnimatedProps={
+        {
+          "value": {},
+        }
+      }
+      jestAnimatedStyle={
+        {
+          "value": {
+            "transform": [
+              {
+                "translateY": 0,
+              },
+            ],
+          },
+        }
+      }
+      jestInlineStyle={
+        [
+          {
+            "backgroundColor": "#0C0C0E",
+            "borderTopLeftRadius": 16,
+            "borderTopRightRadius": 16,
+            "height": "85%",
+          },
+        ]
+      }
+      style={
+        [
+          {
+            "backgroundColor": "#0C0C0E",
+            "borderTopLeftRadius": 16,
+            "borderTopRightRadius": 16,
+            "height": "85%",
+          },
+          {
+            "transform": [
+              {
+                "translateY": 1334,
+              },
+            ],
+          },
+        ]
+      }
+    >
+      <View
+        collapsable={false}
+        style={
+          {
+            "paddingBottom": 8,
+            "paddingHorizontal": 16,
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "alignSelf": "center",
+              "backgroundColor": "#555560",
+              "borderRadius": 9999,
+              "height": 4,
+              "marginVertical": 12,
+              "width": 40,
+            }
+          }
+          testID="sheet-drag-handle"
+        />
+        <View
+          style={
+            {
+              "alignItems": "center",
+              "flexDirection": "row",
+              "gap": 12,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "flex": 1,
+              }
+            }
+          >
+            <Text
+              accessibilityRole="header"
+              style={
+                {
+                  "color": "#F0F0F2",
+                  "fontSize": 20,
+                  "fontWeight": "800",
+                  "textTransform": "uppercase",
+                }
+              }
+            >
+              Equipment
+            </Text>
+          </View>
+          <View
+            accessibilityLabel="Close"
+            accessibilityRole="button"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": undefined,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#2A2A2F",
+                "borderRadius": 9999,
+                "height": 48,
+                "justifyContent": "center",
+                "width": 48,
+              }
+            }
+          />
+        </View>
+      </View>
+      <RCTScrollView
+        contentContainerStyle={
+          {
+            "gap": 8,
+            "paddingBottom": 8,
+            "paddingHorizontal": 16,
+            "paddingTop": 8,
+          }
+        }
+        style={
+          {
+            "flex": 1,
+          }
+        }
+      >
+        <View>
+          <View
+            accessibilityRole="radio"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": true,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "minHeight": 48,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "#C8FF00",
+                  "borderColor": "#C8FF00",
+                  "borderRadius": 9999,
+                  "borderWidth": 2,
+                  "height": 24,
+                  "justifyContent": "center",
+                  "width": 24,
+                }
+              }
+            />
+            <Text
+              style={
+                {
+                  "color": "#F0F0F2",
+                  "flex": 1,
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                }
+              }
+            >
+              Barbell
+            </Text>
+          </View>
+          <View
+            accessibilityRole="radio"
+            accessibilityState={
+              {
+                "busy": undefined,
+                "checked": false,
+                "disabled": undefined,
+                "expanded": undefined,
+                "selected": undefined,
+              }
+            }
+            accessibilityValue={
+              {
+                "max": undefined,
+                "min": undefined,
+                "now": undefined,
+                "text": undefined,
+              }
+            }
+            accessible={true}
+            collapsable={false}
+            focusable={true}
+            onBlur={[Function]}
+            onClick={[Function]}
+            onFocus={[Function]}
+            onResponderGrant={[Function]}
+            onResponderMove={[Function]}
+            onResponderRelease={[Function]}
+            onResponderTerminate={[Function]}
+            onResponderTerminationRequest={[Function]}
+            onStartShouldSetResponder={[Function]}
+            style={
+              {
+                "alignItems": "center",
+                "flexDirection": "row",
+                "gap": 12,
+                "minHeight": 48,
+              }
+            }
+          >
+            <View
+              style={
+                {
+                  "alignItems": "center",
+                  "backgroundColor": "transparent",
+                  "borderColor": "#555560",
+                  "borderRadius": 9999,
+                  "borderWidth": 2,
+                  "height": 24,
+                  "justifyContent": "center",
+                  "width": 24,
+                }
+              }
+            />
+            <Text
+              style={
+                {
+                  "color": "#F0F0F2",
+                  "flex": 1,
+                  "fontSize": 16,
+                  "fontWeight": "400",
+                }
+              }
+            >
+              Dumbbell
+            </Text>
+          </View>
+        </View>
+      </RCTScrollView>
+    </View>
+  </View>
+</Modal>
+`;

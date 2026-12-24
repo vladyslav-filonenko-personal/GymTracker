@@ -1,14 +1,13 @@
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
-import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BottomSheet } from 'src/shared/components/BottomSheet';
 import type { ExerciseFilters } from 'src/shared/components/ExercisesList/types';
-import { CheckIcon, CloseIcon } from 'src/shared/icons';
+import { MuscleGroupCard } from 'src/shared/components/MuscleGroupCard';
+import { OptionRow } from 'src/shared/components/OptionRow';
 
-import { FilterTabs, MuscleGroupCard, OptionRow } from './components';
+import { FilterTabs } from './components';
 import { useFiltersSheet } from './hooks';
 import { useStyles } from './styles';
 
@@ -20,8 +19,7 @@ interface FiltersSheetProps {
 
 export const FiltersSheet = ({ appliedFilters, onApply, onClose }: FiltersSheetProps) => {
   const { t } = useTranslation();
-  const { bottom: bottomInset } = useSafeAreaInsets();
-  const { styles, colors } = useStyles({ bottomInset });
+  const { styles, colors } = useStyles();
   const {
     draft,
     draftCount,
@@ -93,66 +91,24 @@ export const FiltersSheet = ({ appliedFilters, onApply, onClose }: FiltersSheetP
   };
 
   return (
-    <Modal
-      animationType="fade"
-      navigationBarTranslucent
-      onRequestClose={close}
-      statusBarTranslucent
-      transparent
+    <BottomSheet
+      title={t('exercises.filters.title')}
+      subtitle={t('exercises.filters.active', { selected: draftCount })}
+      closeAccessibilityLabel={t('exercises.filters.close')}
+      headerAction={
+        <Pressable accessibilityRole="button" onPress={clearDraft} style={styles.clearButton}>
+          <Text style={styles.clearText}>{t('exercises.filters.clearAll')}</Text>
+        </Pressable>
+      }
+      confirmLabel={t('exercises.filters.apply', { selected: draftCount })}
+      onConfirm={apply}
+      onClose={close}
+      sheetAnimatedStyle={sheetAnimatedStyle}
+      swipeGesture={swipeGesture}
     >
-      {/* A modal is a separate native root, so gestures need their own root view inside it. */}
-      <GestureHandlerRootView style={styles.backdrop}>
-        <Animated.View style={[styles.sheet, sheetAnimatedStyle]}>
-          <GestureDetector gesture={swipeGesture}>
-            <View collapsable={false} style={styles.header}>
-              <View testID="filters-drag-handle" style={styles.dragHandle} />
+      <FilterTabs activeTab={activeTab} filters={draft} onChange={setActiveTab} />
 
-              <View style={styles.headerRow}>
-                <View style={styles.headerInfo}>
-                  <Text accessibilityRole="header" style={styles.title}>
-                    {t('exercises.filters.title')}
-                  </Text>
-
-                  <Text style={styles.active}>
-                    {t('exercises.filters.active', { selected: draftCount })}
-                  </Text>
-                </View>
-
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={clearDraft}
-                  style={styles.clearButton}
-                >
-                  <Text style={styles.clearText}>{t('exercises.filters.clearAll')}</Text>
-                </Pressable>
-
-                <Pressable
-                  accessibilityLabel={t('exercises.filters.close')}
-                  accessibilityRole="button"
-                  onPress={close}
-                  style={styles.closeButton}
-                >
-                  <CloseIcon width={20} height={20} color={colors.text.primary} />
-                </Pressable>
-              </View>
-            </View>
-          </GestureDetector>
-
-          <FilterTabs activeTab={activeTab} filters={draft} onChange={setActiveTab} />
-
-          <View style={styles.content}>{renderContent()}</View>
-
-          <View style={styles.footer}>
-            <Pressable accessibilityRole="button" onPress={apply} style={styles.applyButton}>
-              <CheckIcon width={20} height={20} color={colors.static.black} />
-
-              <Text style={styles.applyText}>
-                {t('exercises.filters.apply', { selected: draftCount })}
-              </Text>
-            </Pressable>
-          </View>
-        </Animated.View>
-      </GestureHandlerRootView>
-    </Modal>
+      <View style={styles.content}>{renderContent()}</View>
+    </BottomSheet>
   );
 };

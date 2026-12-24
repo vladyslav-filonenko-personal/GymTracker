@@ -1,10 +1,8 @@
 import type { ExerciseWithDetails } from 'src/db/schema';
+import { compareNames } from 'src/shared/utils';
 
 import { FILTER_TYPES, OTHER_DISCIPLINE_NAME } from './constants';
 import type { ExerciseFilters, ExercisesListRow, ExercisesSection } from './types';
-
-const compareNames = (a: string, b: string): number =>
-  a.toLowerCase().localeCompare(b.toLowerCase());
 
 const compareSections = (a: ExercisesSection, b: ExercisesSection): number => {
   if (a.title === OTHER_DISCIPLINE_NAME) return 1;
@@ -52,16 +50,6 @@ export const filterByValues = (
           ({ id, parentId }) => muscle.has(id) || (parentId !== null && muscle.has(parentId)),
         )),
   );
-
-export const toggleId = (ids: ReadonlySet<number>, id: number): ReadonlySet<number> => {
-  const next = new Set(ids);
-
-  if (!next.delete(id)) {
-    next.add(id);
-  }
-
-  return next;
-};
 
 export const getExpandedMatches = (
   sections: ExercisesSection[],

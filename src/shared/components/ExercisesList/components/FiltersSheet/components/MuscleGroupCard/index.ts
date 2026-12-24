@@ -1,1 +1,0 @@
-export { MuscleGroupCard } from './MuscleGroupCard';

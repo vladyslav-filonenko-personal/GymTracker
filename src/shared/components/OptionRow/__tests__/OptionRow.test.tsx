@@ -11,6 +11,14 @@ describe('OptionRow', () => {
     expect(screen.getByRole('checkbox', { name: 'Barbell', checked: isSelected })).toBeTruthy();
   });
 
+  it('should be a radio button when only one row can be selected', () => {
+    // Arrange & Act
+    render(<OptionRow name="Barbell" accessibilityRole="radio" isSelected onPress={jest.fn()} />);
+
+    // Assert
+    expect(screen.getByRole('radio', { name: 'Barbell', checked: true })).toBeTruthy();
+  });
+
   it('should call onPress when tapped', () => {
     // Arrange
     const onPress = jest.fn();

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 
-import { toggleId } from 'src/shared/components/ExercisesList/helpers';
+import { useSwipeToClose } from 'src/shared/components/BottomSheet';
+import type { UseSwipeToCloseResult } from 'src/shared/components/BottomSheet';
 import type { ExerciseFilters, FilterType } from 'src/shared/components/ExercisesList/types';
+import { toggleId } from 'src/shared/utils';
 
 import { useFilterDraft } from './use-filter-draft';
 import type { UseFilterDraftResult } from './use-filter-draft';
 import { useFilterOptions } from './use-filter-options';
 import type { UseFilterOptionsResult } from './use-filter-options';
-import { useSwipeToClose } from './use-swipe-to-close';
-import type { UseSwipeToCloseResult } from './use-swipe-to-close';
 
 interface UseFiltersSheetParams {
   appliedFilters: ExerciseFilters;

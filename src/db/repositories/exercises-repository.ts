@@ -1,7 +1,11 @@
 import { asc, desc, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 
-import { db } from '../index';
+// Deep import on purpose: the src/shared/utils barrel also exports createStyles, which pulls in
+// the theme (ThemeProvider → src/shared/utils) and would create an import cycle with src/db.
+import { hasName } from 'src/shared/utils/has-name';
+
+import { db, runInTransaction } from '../index';
 import { disciplines, equipment, exerciseMuscles, exercises, muscles } from '../schema';
 import type { Exercise, ExerciseMuscleDetails, ExerciseWithDetails, NewExercise } from '../schema';
 
@@ -66,12 +70,17 @@ export const exercisesRepository = {
       .returning()
       .then(r => r[0]),
 
-  createWithMuscles: (data: NewExercise, muscleIds: number[]): Promise<Exercise> =>
-    db.transaction(async tx => {
-      const exercise = (await tx.insert(exercises).values(data).returning())[0];
+  // Returns null and saves nothing when another exercise already has this name.
+  createWithMuscles: (data: NewExercise, muscleIds: number[]): Promise<Exercise | null> =>
+    runInTransaction(async () => {
+      const existing = await db.select({ name: exercises.name }).from(exercises);
+
+      if (hasName(existing, data.name)) return null;
+
+      const exercise = (await db.insert(exercises).values(data).returning())[0];
 
       for (const muscleId of [...new Set(muscleIds)]) {
-        await tx.insert(exerciseMuscles).values({ exerciseId: exercise.id, muscleId });
+        await db.insert(exerciseMuscles).values({ exerciseId: exercise.id, muscleId });
       }
 
       return exercise;

@@ -22,5 +22,12 @@ The `developer` agent adds items. `/device-check` runs them. Pending items never
 - [ ] GT-11 (ios, android): only possible once GT-15 exists: open the filter sheet from inside another modal → it opens above that modal, its values scroll, a swipe down on its header closes only the sheet, and so does system back on android
 - [ ] GT-11 (ios, android): with the app in Ukrainian, create an exercise with a very long name and many muscles, then expand its section → the name wraps without overlapping the equipment name, and the badges wrap to the next line inside the card
 - [ ] GT-11 (ios, android): switch to the light theme and expand a section in Exercises → the search row, section headers, cards and all muscle badge colours are readable
+- [ ] GT-13 (ios, android): tap + in Exercises, fill in the form with a main muscle group and save → the list opens, the section count is 1 higher and the exercise shows only the group badge; after an app restart it is still there (real SQLite transaction)
+- [ ] GT-13 (ios, android): create "Присідання", then type "присідання" as a new name → "This name already exists" appears under the input (Hermes lower-casing of Cyrillic)
+- [ ] GT-13 (ios, android): in the new exercise form, focus the name input with the keyboard open → the input and the error below it are visible, the first tap on a chip selects it, and the form scrolls until "Save exercise" is above the keyboard and the tab bar
+- [ ] GT-13 (ios, android): in the new exercise form, open the muscles sheet with the keyboard open → the keyboard hides and the sheet slides up; change the selection and swipe down on its header → it closes and the badges in the form do not change
+- [ ] GT-13 (ios, android): in the new exercise form, open the equipment sheet, scroll to the end and tap the last item → the item is not under the home indicator or navigation bar, the sheet slides out and the form shows the item
+- [ ] GT-13 (ios, android): select all muscles in the new exercise form → the badges wrap inside the row and the form scrolls below the header; check it in the dark and light themes and in Ukrainian
+- [ ] GT-13 (android): in the muscles sheet, change the selection and use the system back button or gesture → only the sheet closes, the form stays open and the change is discarded
 
 ## Failed

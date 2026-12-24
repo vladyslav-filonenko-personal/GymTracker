@@ -4,6 +4,7 @@ import type { RefObject } from 'react';
 import type { FlashListRef } from '@shopify/flash-list';
 
 import type { ExerciseWithDetails } from 'src/db/schema';
+import { toggleId } from 'src/shared/utils';
 
 import {
   buildRows,
@@ -11,7 +12,6 @@ import {
   filterByValues,
   getExpandedMatches,
   groupByDiscipline,
-  toggleId,
 } from '../helpers';
 import type { ExerciseFilters, ExercisesListRow } from '../types';
 import { useExerciseFilters } from './use-exercise-filters';

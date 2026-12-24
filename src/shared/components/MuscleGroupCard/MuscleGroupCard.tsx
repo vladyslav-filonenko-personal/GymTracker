@@ -2,13 +2,13 @@ import { Pressable, View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 
-import { Checkbox } from 'src/shared/components/ExercisesList/components/FiltersSheet/components/Checkbox';
-import { OptionRow } from 'src/shared/components/ExercisesList/components/FiltersSheet/components/OptionRow';
-import type { MuscleGroup } from 'src/shared/components/ExercisesList/components/FiltersSheet/types';
+import { Checkbox } from 'src/shared/components/Checkbox';
 import { MuscleBadge } from 'src/shared/components/MuscleBadge';
+import { OptionRow } from 'src/shared/components/OptionRow';
 import { ChevronDownIcon, ChevronUpIcon } from 'src/shared/icons';
 
 import { useStyles } from './styles';
+import type { MuscleGroup } from './types';
 
 interface MuscleGroupCardProps {
   group: MuscleGroup;

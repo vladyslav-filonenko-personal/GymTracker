@@ -3,13 +3,10 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  BODYWEIGHT_EQUIPMENT_NAME,
-  NAME_MAX_LENGTH,
-  STEP_COUNT,
-  SUGGESTION_KEYS,
-  WIZARD_STEPS,
-} from './constants';
+import { Header, MuscleBadge } from 'src/shared/components';
+
+import { ChipGroup, EquipmentSheet, MusclesSheet, SelectField } from './components';
+import { NAME_MAX_LENGTH } from './constants';
 import { useExerciseCreateScreen } from './hooks';
 import { useStyles } from './styles';
 
@@ -17,322 +14,158 @@ export const ExerciseCreateScreen = () => {
   const { t } = useTranslation();
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
   const { styles, colors } = useStyles({ topInset, bottomInset });
-  const state = useExerciseCreateScreen();
+  const {
+    draft,
+    options,
+    selectedMuscles,
+    selectedEquipment,
+    openedSheet,
+    isLoading,
+    hasLoadError,
+    hasSaveError,
+    isDuplicateName,
+    canSave,
+    setName,
+    selectDiscipline,
+    selectTrackingMetric,
+    openSheet,
+    closeSheet,
+    confirmMuscles,
+    selectEquipment,
+    goBack,
+    save,
+  } = useExerciseCreateScreen();
 
-  const stepLabels = [
-    t('exercises.steps.name'),
-    t('exercises.steps.discipline'),
-    t('exercises.steps.muscles'),
-    t('exercises.steps.equipment'),
-    t('exercises.steps.tracking'),
-    t('exercises.steps.review'),
-  ];
+  const trackingOptions = options.trackingMetrics.map(({ id, name }) => ({
+    id,
+    name: t(`exercises.trackingOptions.${name}`, { defaultValue: name }),
+  }));
 
-  const renderSelectionCard = (
-    label: string,
-    selected: boolean,
-    onPress: () => void,
-    compact = false,
-  ) => (
-    <Pressable
-      key={label}
-      onPress={onPress}
-      style={[
-        styles.selectionCard,
-        compact && styles.muscleCard,
-        selected && styles.selectionCardSelected,
-      ]}
+  const renderForm = () => (
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
     >
-      <Text style={[styles.selectionText, selected && styles.selectionTextSelected]}>{label}</Text>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t('exercises.name')}</Text>
 
-      {selected ? (
-        <View style={styles.check}>
-          <Text style={styles.checkText}>✓</Text>
-        </View>
-      ) : null}
-    </Pressable>
-  );
-
-  const renderNameStep = () => (
-    <>
-      <Text style={styles.heading}>{t('exercises.name')}</Text>
-
-      <Text style={styles.description}>{t('exercises.nameDescription')}</Text>
-
-      <TextInput
-        autoFocus
-        maxLength={NAME_MAX_LENGTH}
-        onBlur={() => state.setIsNameFocused(false)}
-        onChangeText={state.setName}
-        onFocus={() => state.setIsNameFocused(true)}
-        placeholder={t('exercises.nameHint')}
-        placeholderTextColor={colors.text.secondary}
-        style={[styles.input, state.isNameFocused && styles.inputFocused]}
-        value={state.draft.name}
-      />
-
-      <Text style={styles.counter}>{`${state.draft.name.length}/${NAME_MAX_LENGTH}`}</Text>
-
-      <Text style={styles.sectionLabel}>{t('exercises.quickSuggestions')}</Text>
-
-      <View style={styles.chipRow}>
-        {SUGGESTION_KEYS.map(key => (
-          <Pressable
-            key={key}
-            onPress={() => state.setName(t(`exercises.suggestions.${key}`))}
-            style={styles.chip}
-          >
-            <Text style={styles.chipText}>{t(`exercises.suggestions.${key}`)}</Text>
-          </Pressable>
-        ))}
-      </View>
-    </>
-  );
-
-  const renderDisciplineStep = () => (
-    <>
-      <Text style={styles.heading}>{t('exercises.steps.discipline')}</Text>
-
-      <Text style={styles.description}>{t('exercises.sportDescription')}</Text>
-
-      <View style={styles.selectionList}>
-        {state.disciplines.map(item =>
-          renderSelectionCard(item.name, state.selectedDiscipline?.id === item.id, () =>
-            state.selectDiscipline(item.id),
-          ),
-        )}
-      </View>
-
-      <View style={styles.addRow}>
         <TextInput
-          onChangeText={state.setNewDiscipline}
-          placeholder={t('exercises.addNew')}
+          accessibilityLabel={t('exercises.name')}
+          maxLength={NAME_MAX_LENGTH}
+          onChangeText={setName}
+          placeholder={t('exercises.nameHint')}
           placeholderTextColor={colors.text.secondary}
-          style={[styles.input, styles.addInput]}
-          value={state.newDiscipline}
+          returnKeyType="done"
+          style={[styles.input, isDuplicateName && styles.inputError]}
+          value={draft.name}
         />
 
-        <Pressable onPress={() => void state.addDiscipline()} style={styles.addButton}>
-          <Text style={styles.chipText}>+</Text>
-        </Pressable>
-      </View>
-    </>
-  );
+        <View style={styles.nameInfo}>
+          <Text accessibilityLiveRegion="polite" style={styles.nameError}>
+            {isDuplicateName ? t('exercises.duplicate') : ''}
+          </Text>
 
-  const renderMusclesStep = () => (
-    <>
-      <Text style={styles.heading}>{t('exercises.muscles')}</Text>
-
-      <Text style={styles.description}>{t('exercises.musclesDescription')}</Text>
-
-      <View style={styles.chipRow}>
-        {state.mainMuscles.map(item => (
-          <Pressable
-            key={item.id}
-            onPress={() => state.toggleMuscleGroup(item.id)}
-            style={styles.chip}
-          >
-            <Text style={styles.chipText}>{item.name}</Text>
-          </Pressable>
-        ))}
+          <Text style={styles.counter}>{`${draft.name.length}/${NAME_MAX_LENGTH}`}</Text>
+        </View>
       </View>
 
-      <View style={styles.muscleGrid}>
-        {state.muscles.map(item =>
-          renderSelectionCard(
-            item.name,
-            state.draft.muscleIds.includes(item.id),
-            () => state.toggleMuscle(item.id),
-            true,
-          ),
-        )}
-      </View>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t('exercises.discipline')}</Text>
 
-      {state.draft.muscleIds.length > 0 ? (
-        <Pressable onPress={state.clearMuscles}>
-          <Text style={styles.clear}>{t('exercises.clearSelection')}</Text>
-        </Pressable>
-      ) : null}
-    </>
-  );
-
-  const renderEquipmentStep = () => (
-    <>
-      <Text style={styles.heading}>{t('exercises.equipment')}</Text>
-
-      <Text style={styles.description}>{t('exercises.equipmentDescription')}</Text>
-
-      <View style={styles.selectionList}>
-        {state.equipment.map(item =>
-          renderSelectionCard(
-            item.name === BODYWEIGHT_EQUIPMENT_NAME
-              ? t('exercises.bodyweightEquipment')
-              : item.name,
-            state.selectedEquipment?.id === item.id,
-            () => state.selectEquipment(item.id),
-          ),
-        )}
-      </View>
-
-      <View style={styles.addRow}>
-        <TextInput
-          onChangeText={state.setNewEquipment}
-          placeholder={t('exercises.addNew')}
-          placeholderTextColor={colors.text.secondary}
-          style={[styles.input, styles.addInput]}
-          value={state.newEquipment}
+        <ChipGroup
+          accessibilityLabel={t('exercises.discipline')}
+          options={options.disciplines}
+          selectedId={draft.disciplineId}
+          onSelect={selectDiscipline}
         />
-
-        <Pressable onPress={() => void state.addEquipment()} style={styles.addButton}>
-          <Text style={styles.chipText}>+</Text>
-        </Pressable>
       </View>
-    </>
-  );
 
-  const renderTrackingStep = () => (
-    <>
-      <Text style={styles.heading}>{t('exercises.tracking')}</Text>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t('exercises.musclesOptional')}</Text>
 
-      <Text style={styles.description}>{t('exercises.trackingDescription')}</Text>
-
-      <View style={styles.selectionList}>
-        {state.trackingMetrics.map(metric =>
-          renderSelectionCard(
-            t(`exercises.trackingOptions.${metric.name}`, { defaultValue: metric.name }),
-            state.draft.trackingMetricId === metric.id,
-            () => state.selectTrackingMetric(metric.id),
-          ),
-        )}
+        <SelectField
+          accessibilityLabel={t('exercises.musclesOptional')}
+          value={selectedMuscles.map(({ name }) => name).join(', ') || undefined}
+          placeholder={t('exercises.noSelection')}
+          isDisabled={hasLoadError}
+          onPress={() => openSheet('muscles')}
+        >
+          <View testID="muscle-badges" style={styles.badges}>
+            {selectedMuscles.map(({ id, name, groupName }) => (
+              <MuscleBadge key={id} name={name} groupName={groupName} />
+            ))}
+          </View>
+        </SelectField>
       </View>
-    </>
-  );
 
-  const renderReviewStep = () => (
-    <>
-      <Text style={styles.heading}>{t('exercises.steps.review')}</Text>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t('exercises.equipment')}</Text>
 
-      <Text style={styles.description}>{t('exercises.reviewDescription')}</Text>
-
-      <View style={styles.reviewCard}>
-        <Text style={styles.reviewLabel}>{t('exercises.name')}</Text>
-
-        <Text style={styles.reviewValue}>{state.draft.name.trim()}</Text>
-
-        <View style={styles.reviewGroup}>
-          <Text style={styles.reviewLabel}>{t('exercises.discipline')}</Text>
-
-          <Text style={styles.reviewText}>{state.selectedDiscipline?.name}</Text>
-        </View>
-
-        <View style={styles.reviewGroup}>
-          <Text style={styles.reviewLabel}>{t('exercises.muscles')}</Text>
-
-          <Text style={styles.reviewText}>
-            {state.selectedMuscles.length > 0
-              ? state.selectedMuscles.map(item => item.name).join(', ')
-              : t('exercises.noSelection')}
-          </Text>
-        </View>
-
-        <View style={styles.reviewGroup}>
-          <Text style={styles.reviewLabel}>{t('exercises.equipment')}</Text>
-
-          <Text style={styles.reviewText}>{state.selectedEquipment?.name}</Text>
-        </View>
-
-        <View style={styles.reviewGroup}>
-          <Text style={styles.reviewLabel}>{t('exercises.tracking')}</Text>
-
-          <Text style={styles.reviewText}>
-            {state.selectedTrackingMetric
-              ? t(`exercises.trackingOptions.${state.selectedTrackingMetric.name}`, {
-                  defaultValue: state.selectedTrackingMetric.name,
-                })
-              : t('exercises.noSelection')}
-          </Text>
-        </View>
+        <SelectField
+          accessibilityLabel={t('exercises.equipment')}
+          value={selectedEquipment?.name}
+          placeholder={t('exercises.noSelection')}
+          isDisabled={hasLoadError}
+          onPress={() => openSheet('equipment')}
+        />
       </View>
-    </>
+
+      <View style={styles.field}>
+        <Text style={styles.label}>{t('exercises.tracking')}</Text>
+
+        <ChipGroup
+          accessibilityLabel={t('exercises.tracking')}
+          options={trackingOptions}
+          selectedId={draft.trackingMetricId}
+          onSelect={selectTrackingMetric}
+        />
+      </View>
+
+      {(hasLoadError || hasSaveError) && (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {t(hasLoadError ? 'exercises.loadError' : 'exercises.saveError')}
+        </Text>
+      )}
+
+      <Pressable
+        accessibilityRole="button"
+        disabled={!canSave}
+        onPress={() => void save()}
+        style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
+      >
+        <Text style={styles.saveText}>{t('exercises.saveExercise')}</Text>
+      </Pressable>
+    </ScrollView>
   );
-
-  const renderStep = () => {
-    if (state.step === WIZARD_STEPS.NAME) return renderNameStep();
-
-    if (state.step === WIZARD_STEPS.DISCIPLINE) return renderDisciplineStep();
-
-    if (state.step === WIZARD_STEPS.MUSCLES) return renderMusclesStep();
-
-    if (state.step === WIZARD_STEPS.EQUIPMENT) return renderEquipmentStep();
-
-    if (state.step === WIZARD_STEPS.TRACKING) return renderTrackingStep();
-
-    return renderReviewStep();
-  };
-
-  if (state.isLoading) return <View style={styles.container} />;
-
-  const isSubmitDisabled = !state.canContinue || state.isSaving;
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.topBar}>
-          <Pressable
-            accessibilityLabel={t('exercises.back')}
-            onPress={state.goBack}
-            style={styles.backButton}
-          >
-            <Text style={styles.backText}>{'<'}</Text>
-          </Pressable>
+      <Header
+        title={t('exercises.createTitle')}
+        onBackPress={goBack}
+        backAccessibilityLabel={t('exercises.back')}
+      />
 
-          <View style={styles.titleBlock}>
-            <Text style={styles.title}>{t('exercises.createTitle')}</Text>
+      {!isLoading && renderForm()}
 
-            <Text style={styles.stepText}>
-              {t('exercises.stepOf', { current: state.step + 1, total: STEP_COUNT })}
-            </Text>
-          </View>
-        </View>
+      {openedSheet === 'muscles' && (
+        <MusclesSheet
+          muscleGroups={options.muscleGroups}
+          selectedIds={draft.muscleIds}
+          onConfirm={confirmMuscles}
+          onClose={closeSheet}
+        />
+      )}
 
-        <View style={styles.progressRow}>
-          {stepLabels.map((label, index) => (
-            <View
-              key={label}
-              style={[styles.progressTrack, index <= state.step && styles.progressActive]}
-            />
-          ))}
-        </View>
-
-        <View style={styles.stepLabels}>
-          {stepLabels.map((label, index) => (
-            <Text
-              key={label}
-              style={[styles.stepLabel, index <= state.step && styles.stepLabelActive]}
-            >
-              {label}
-            </Text>
-          ))}
-        </View>
-
-        <View style={styles.body}>
-          {renderStep()}
-
-          {state.error ? <Text style={styles.error}>{state.error}</Text> : null}
-        </View>
-
-        <View style={styles.footer}>
-          <Pressable
-            disabled={isSubmitDisabled}
-            onPress={state.submit}
-            style={[styles.continueButton, isSubmitDisabled && styles.continueButtonDisabled]}
-          >
-            <Text style={styles.continueText}>
-              {state.isLastStep ? t('exercises.saveExercise') : t('exercises.continue')}
-            </Text>
-          </Pressable>
-        </View>
-      </ScrollView>
+      {openedSheet === 'equipment' && (
+        <EquipmentSheet
+          equipment={options.equipment}
+          selectedId={draft.equipmentId}
+          onSelect={selectEquipment}
+          onClose={closeSheet}
+        />
+      )}
     </View>
   );
 };

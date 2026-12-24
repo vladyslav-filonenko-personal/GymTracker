@@ -1,4 +1,4 @@
-import { db } from 'src/db/index';
+import { db, runInTransaction } from 'src/db/index';
 
 import { exercisesRepository } from '../exercises-repository';
 
@@ -11,12 +11,12 @@ jest.mock('src/db/index', () => ({
     leftJoin: jest.fn(),
     orderBy: jest.fn(),
     insert: jest.fn(),
-    transaction: jest.fn(),
     update: jest.fn(),
     set: jest.fn(),
     returning: jest.fn(),
     delete: jest.fn(),
   },
+  runInTransaction: jest.fn(),
 }));
 
 jest.mock('drizzle-orm', () => ({
@@ -32,6 +32,7 @@ jest.mock('drizzle-orm/sqlite-core', () => ({
 jest.mock('src/db/schema', () => ({
   exercises: {
     id: 'id',
+    name: 'name',
     createdAt: 'createdAt',
     disciplineId: 'disciplineId',
     equipmentId: 'equipmentId',
@@ -159,35 +160,74 @@ describe('exercisesRepository', () => {
     expect(values).toHaveBeenCalledWith(expect.objectContaining({ name: 'Squat' }));
   });
 
-  it('should create an exercise and unique muscle links in one transaction', async () => {
-    // Arrange
-    const exercise = { id: 4, name: 'Plank' };
-    const tx = {
-      insert: jest.fn().mockReturnValue({
-        values: jest.fn().mockReturnValue({ returning: jest.fn().mockResolvedValue([exercise]) }),
-      }),
+  describe('createWithMuscles', () => {
+    const newExercise = {
+      name: 'Присідання',
+      disciplineId: 1,
+      equipmentId: 2,
+      trackingMetricId: 3,
+      createdAt: 1,
+      updatedAt: 1,
     };
+    const created = { id: 4, ...newExercise };
+    const values = jest.fn();
 
-    mockDb.transaction.mockImplementation(async (callback: (value: typeof tx) => unknown) =>
-      callback(tx),
-    );
+    beforeEach(() => {
+      values.mockReturnValue({ returning: jest.fn().mockResolvedValue([created]) });
+      mockDb.insert.mockReturnValue({ values });
+      jest.mocked(runInTransaction).mockImplementation(work => work());
+    });
 
-    // Act
-    const result = await exercisesRepository.createWithMuscles(
-      {
-        name: 'Plank',
-        disciplineId: 1,
-        equipmentId: 2,
-        trackingMetricId: 3,
-        createdAt: 1,
-        updatedAt: 1,
-      },
-      [3, 3, 4],
-    );
+    it('should create an exercise and unique muscle links in one transaction', async () => {
+      // Arrange
+      mockDb.from.mockResolvedValue([{ name: 'Push-Up' }]);
 
-    // Assert
-    expect(result).toEqual(exercise);
-    expect(tx.insert).toHaveBeenCalledTimes(3);
+      // Act
+      const result = await exercisesRepository.createWithMuscles(newExercise, [3, 3, 4]);
+
+      // Assert
+      expect(result).toEqual(created);
+      expect(runInTransaction).toHaveBeenCalledTimes(1);
+      expect(values.mock.calls).toEqual([
+        [newExercise],
+        [{ exerciseId: 4, muscleId: 3 }],
+        [{ exerciseId: 4, muscleId: 4 }],
+      ]);
+    });
+
+    it('should save nothing outside the transaction', async () => {
+      // Arrange
+      mockDb.from.mockResolvedValue([]);
+      jest.mocked(runInTransaction).mockResolvedValue(null);
+
+      // Act
+      await exercisesRepository.createWithMuscles(newExercise, [3]);
+
+      // Assert
+      expect(mockDb.insert).not.toHaveBeenCalled();
+    });
+
+    it('should return null and insert nothing when the name is taken in another letter case', async () => {
+      // Arrange
+      mockDb.from.mockResolvedValue([{ name: 'присідання' }]);
+
+      // Act
+      const result = await exercisesRepository.createWithMuscles(newExercise, [3]);
+
+      // Assert
+      expect(result).toBeNull();
+      expect(mockDb.insert).not.toHaveBeenCalled();
+    });
+
+    it('should let an error of a muscle link reach the transaction', async () => {
+      // Arrange
+      mockDb.from.mockResolvedValue([]);
+      values.mockReturnValueOnce({ returning: jest.fn().mockResolvedValue([created]) });
+      values.mockRejectedValueOnce(new Error('db'));
+
+      // Act & Assert
+      await expect(exercisesRepository.createWithMuscles(newExercise, [3])).rejects.toThrow('db');
+    });
   });
 
   it('should update an exercise and refresh updatedAt', async () => {
