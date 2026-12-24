@@ -1,10 +1,5 @@
-import type { Discipline, Equipment, Muscle } from 'src/db/schema';
-
-export interface MuscleGroup {
-  id: number;
-  name: string;
-  muscles: Muscle[];
-}
+import type { Discipline, Equipment } from 'src/db/schema';
+import type { MuscleGroup } from 'src/shared/components/MuscleGroupCard';
 
 export interface FilterOptions {
   disciplines: Discipline[];

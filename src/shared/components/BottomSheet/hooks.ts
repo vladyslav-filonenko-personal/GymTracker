@@ -15,7 +15,7 @@ import {
   SWIPE_CLOSE_DISTANCE,
   SWIPE_CLOSE_VELOCITY,
   SWIPE_GESTURE_TEST_ID,
-} from '../constants';
+} from './constants';
 
 export interface UseSwipeToCloseResult {
   sheetAnimatedStyle: AnimatedStyle<ViewStyle>;

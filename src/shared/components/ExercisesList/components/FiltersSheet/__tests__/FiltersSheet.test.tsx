@@ -3,11 +3,11 @@ import { Modal } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { disciplinesRepository, equipmentRepository, musclesRepository } from 'src/db/repositories';
+import { SHEET_ANIMATION_MS } from 'src/shared/components/BottomSheet';
 import { createEmptyFilters } from 'src/shared/components/ExercisesList/helpers';
 import type { ExerciseFilters } from 'src/shared/components/ExercisesList/types';
 import 'src/shared/localization';
 
-import { SHEET_ANIMATION_MS } from '../constants';
 import { FiltersSheet } from '../FiltersSheet';
 
 jest.mock('src/db/repositories', () => ({
@@ -62,7 +62,7 @@ describe('FiltersSheet', () => {
     await renderSheet({ ...createEmptyFilters(), equipment: new Set([1, 2]) });
 
     // Assert
-    expect(screen.getByTestId('filters-drag-handle')).toBeTruthy();
+    expect(screen.getByTestId('sheet-drag-handle')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Filters' })).toBeTruthy();
     expect(screen.getByText('2 active')).toBeTruthy();
     expect(screen.getByText('Clear all')).toBeTruthy();

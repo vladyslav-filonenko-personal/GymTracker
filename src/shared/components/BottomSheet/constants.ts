@@ -8,4 +8,4 @@ export const SWIPE_CLOSE_DISTANCE = 120;
 
 export const SWIPE_CLOSE_VELOCITY = 800;
 
-export const SWIPE_GESTURE_TEST_ID = 'filters-sheet-swipe';
+export const SWIPE_GESTURE_TEST_ID = 'bottom-sheet-swipe';

@@ -83,7 +83,7 @@ exports[`FiltersSheet should match the snapshot 1`] = `
               "width": 40,
             }
           }
-          testID="filters-drag-handle"
+          testID="sheet-drag-handle"
         />
         <View
           style={

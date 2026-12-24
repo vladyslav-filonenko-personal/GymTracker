@@ -5,8 +5,8 @@ import { GestureDetector, GestureHandlerRootView, State } from 'react-native-ges
 import type { PanGesture } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
-import { SHEET_ANIMATION_MS, SWIPE_CLOSE_DISTANCE, SWIPE_GESTURE_TEST_ID } from '../../constants';
-import { useSwipeToClose } from '../use-swipe-to-close';
+import { SHEET_ANIMATION_MS, SWIPE_CLOSE_DISTANCE, SWIPE_GESTURE_TEST_ID } from '../constants';
+import { useSwipeToClose } from '../hooks';
 
 interface SheetProps {
   onClose: () => void;

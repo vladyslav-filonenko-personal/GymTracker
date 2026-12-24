@@ -129,18 +129,25 @@ const one = await db.query.exercises.findFirst({
 
 ## 4. Transactions
 
-Use one transaction for any write that touches several tables:
+Use one transaction for any write that touches several tables. Use `runInTransaction` from `src/db/init.ts`, **never** `db.transaction`: drizzle's op-sqlite driver commits without awaiting the async callback and never rolls back.
 ```ts
-const exercise = await db.transaction(async tx => {
-  const [created] = await tx.insert(exercises).values(data).returning();
+// src/db/repositories/<name>-repository.ts
+import { db, runInTransaction } from '../index';
+
+const exercise = await runInTransaction(async () => {
+  const [created] = await db.insert(exercises).values(data).returning();
 
   for (const muscleId of muscleIds) {
-    await tx.insert(exerciseMuscles).values({ exerciseId: created.id, muscleId });
+    await db.insert(exerciseMuscles).values({ exerciseId: created.id, muscleId });
   }
 
   return created;
 });
 ```
+
+- There is no `tx`: queries inside use `db`, because there is only one connection
+- `await` every query; an error thrown inside rolls everything back and reaches the caller
+- Do not nest `runInTransaction`: the inner call waits for the outer one and never finishes
 
 ---
 

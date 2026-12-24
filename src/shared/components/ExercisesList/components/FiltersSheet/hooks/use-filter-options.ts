@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { disciplinesRepository, equipmentRepository, musclesRepository } from 'src/db/repositories';
+import { groupMuscles } from 'src/shared/components/MuscleGroupCard';
 
-import { groupMuscles } from '../helpers';
 import type { FilterOptions } from '../types';
 
 export interface UseFilterOptionsResult {

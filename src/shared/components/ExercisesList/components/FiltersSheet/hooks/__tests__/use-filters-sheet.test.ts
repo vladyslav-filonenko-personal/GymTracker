@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react-native';
 
+import { SHEET_ANIMATION_MS } from 'src/shared/components/BottomSheet';
 import { createEmptyFilters } from 'src/shared/components/ExercisesList/helpers';
 
-import { SHEET_ANIMATION_MS } from '../../constants';
 import { useFiltersSheet } from '../use-filters-sheet';
 
 jest.mock('src/db/repositories', () => ({

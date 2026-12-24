@@ -1,215 +1,261 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
+import { useNavigation } from '@react-navigation/native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import i18next from 'i18next';
+
+import {
+  disciplinesRepository,
+  equipmentRepository,
+  exercisesRepository,
+  musclesRepository,
+  trackingMetricsRepository,
+} from 'src/db/repositories';
+import type { Exercise } from 'src/db/schema';
+import { useExercisesStore } from 'src/features/exercises/store';
+import { SHEET_ANIMATION_MS } from 'src/shared/components';
 import 'src/shared/localization';
+import { darkColors } from 'src/shared/theme';
 
-import { WIZARD_STEPS } from '../constants';
 import { ExerciseCreateScreen } from '../ExerciseCreateScreen';
-import { useExerciseCreateScreen } from '../hooks';
 
-jest.mock('../hooks', () => ({
-  useExerciseCreateScreen: jest.fn(),
+jest.mock('src/db/repositories', () => ({
+  disciplinesRepository: { findAll: jest.fn() },
+  equipmentRepository: { findAll: jest.fn() },
+  musclesRepository: { findAll: jest.fn() },
+  trackingMetricsRepository: { findAll: jest.fn() },
+  exercisesRepository: { findAll: jest.fn(), createWithMuscles: jest.fn() },
 }));
 
-const actions = {
-  setIsNameFocused: jest.fn(),
-  setName: jest.fn(),
-  setNewDiscipline: jest.fn(),
-  setNewEquipment: jest.fn(),
-  selectDiscipline: jest.fn(),
-  selectEquipment: jest.fn(),
-  selectTrackingMetric: jest.fn(),
-  toggleMuscle: jest.fn(),
-  toggleMuscleGroup: jest.fn(),
-  clearMuscles: jest.fn(),
-  addDiscipline: jest.fn(),
-  addEquipment: jest.fn(),
-  goBack: jest.fn(),
-  submit: jest.fn(),
+const pushUp: Exercise = {
+  id: 1,
+  name: 'Push-Up',
+  disciplineId: 1,
+  equipmentId: 1,
+  trackingMetricId: 1,
+  description: null,
+  createdAt: 1,
+  updatedAt: 1,
 };
 
-const mockHook = (overrides: Record<string, unknown> = {}) => {
-  (useExerciseCreateScreen as jest.Mock).mockReturnValue({
-    draft: {
-      name: '',
-      description: '',
-      disciplineId: null,
-      equipmentId: null,
-      muscleIds: [],
-      trackingMetricId: null,
-    },
-    disciplines: [{ id: 1, name: 'Strength training' }],
-    equipment: [
-      { id: 2, name: 'Barbell' },
-      { id: 3, name: 'Bodyweight' },
-    ],
-    muscles: [{ id: 10, name: 'Arms', parentId: null }],
-    trackingMetrics: [{ id: 4, name: 'reps' }],
-    mainMuscles: [{ id: 10, name: 'Arms', parentId: null }],
-    selectedDiscipline: undefined,
-    selectedEquipment: undefined,
-    selectedTrackingMetric: undefined,
-    selectedMuscles: [],
-    newDiscipline: '',
-    newEquipment: '',
-    error: null,
-    isLoading: false,
-    isSaving: false,
-    step: WIZARD_STEPS.NAME,
-    isLastStep: false,
-    canContinue: true,
-    isNameFocused: false,
-    ...actions,
-    ...overrides,
+const finishAnimation = () =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(SHEET_ANIMATION_MS * 2);
   });
+
+const renderScreen = async () => {
+  const view = render(<ExerciseCreateScreen />);
+
+  await finishAnimation();
+
+  return view;
+};
+
+const press = async (role: 'button' | 'radio' | 'checkbox', name: string) => {
+  fireEvent.press(screen.getByRole(role, { name }));
+  await finishAnimation();
+};
+
+const getSaveButton = () => screen.getByRole('button', { name: 'Save exercise' });
+
+const fillRequired = async (name: string) => {
+  fireEvent.changeText(screen.getByLabelText('Name'), name);
+  await press('radio', 'Cardio');
+  await press('button', 'Equipment');
+  await press('radio', 'Barbell');
+  await press('radio', 'Reps');
 };
 
 describe('ExerciseCreateScreen', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.useFakeTimers();
+    useExercisesStore.setState({ fetchExercises: jest.fn() });
+    jest.mocked(disciplinesRepository.findAll).mockResolvedValue([
+      { id: 1, name: 'Calisthenics' },
+      { id: 2, name: 'Cardio' },
+    ]);
+    jest.mocked(equipmentRepository.findAll).mockResolvedValue([
+      { id: 1, name: 'Barbell' },
+      { id: 2, name: 'Bodyweight' },
+    ]);
+    jest.mocked(musclesRepository.findAll).mockResolvedValue([
+      { id: 1, name: 'Arms', parentId: null },
+      { id: 2, name: 'Biceps', parentId: 1 },
+    ]);
+    jest.mocked(trackingMetricsRepository.findAll).mockResolvedValue([
+      { id: 1, name: 'reps' },
+      { id: 2, name: 'time' },
+      { id: 3, name: 'distance' },
+    ]);
+    jest.mocked(exercisesRepository.findAll).mockResolvedValue([pushUp]);
   });
 
-  it('should render the name step with the step counter', () => {
-    // Arrange
-    mockHook();
+  afterEach(async () => {
+    jest.useRealTimers();
+    await act(async () => {
+      await i18next.changeLanguage('en');
+    });
+  });
 
-    // Act
-    render(<ExerciseCreateScreen />);
+  it('should open an empty form with every field and saving disabled', async () => {
+    // Arrange & Act
+    const { toJSON } = await renderScreen();
 
     // Assert
-    expect(screen.getByText('New exercise')).toBeTruthy();
-    expect(screen.getByText('Step 1 of 6')).toBeTruthy();
+    expect(screen.getAllByRole('radio', { checked: false })).toHaveLength(5);
+    expect(screen.getAllByText('Select an option')).toHaveLength(2);
     expect(screen.getByText('0/48')).toBeTruthy();
+    expect(screen.getByLabelText('Name').props.maxLength).toBe(48);
+    expect(getSaveButton()).toBeDisabled();
+    expect(toJSON()).toMatchSnapshot();
   });
 
-  it('should set the name from a translated suggestion', () => {
+  it('should show all texts in Ukrainian', async () => {
     // Arrange
-    mockHook();
-    render(<ExerciseCreateScreen />);
+    await i18next.changeLanguage('ua');
 
     // Act
-    fireEvent.press(screen.getByText('Cable Fly'));
+    await renderScreen();
 
     // Assert
-    expect(actions.setName).toHaveBeenCalledWith('Cable Fly');
+    expect(screen.getByText('Нова вправа')).toBeTruthy();
+    expect(screen.getByText('М’язи (необов’язково)')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Повторення' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Зберегти вправу' })).toBeTruthy();
   });
 
-  it('should call goBack when the back button is pressed', () => {
+  it('should save without muscles and go back', async () => {
     // Arrange
-    mockHook();
-    render(<ExerciseCreateScreen />);
+    jest.mocked(exercisesRepository.createWithMuscles).mockResolvedValue(pushUp);
+    await renderScreen();
+    await fillRequired('Rowing');
+    expect(screen.queryByTestId('muscle-badges')).toBeNull();
+
+    // Act
+    await press('button', 'Save exercise');
+
+    // Assert
+    expect(exercisesRepository.createWithMuscles).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Rowing',
+        disciplineId: 2,
+        equipmentId: 1,
+        trackingMetricId: 1,
+      }),
+      [],
+    );
+    expect(useNavigation().goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('should replace the selected chip with the tapped one', async () => {
+    // Arrange
+    await renderScreen();
+    await press('radio', 'Calisthenics');
+    await press('radio', 'Reps');
+
+    // Act
+    await press('radio', 'Cardio');
+    await press('radio', 'Time');
+
+    // Assert
+    const checked = screen.getAllByRole('radio', { checked: true });
+
+    expect(checked).toHaveLength(2);
+    expect(screen.getByRole('radio', { name: 'Cardio', checked: true })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Time', checked: true })).toBeTruthy();
+  });
+
+  it('should show the duplicate error under the name until the name is unique', async () => {
+    // Arrange
+    await renderScreen();
+    await fillRequired(' push-up ');
+    const getBorderColor = () =>
+      StyleSheet.flatten(screen.getByLabelText('Name').props.style).borderColor;
+
+    expect(screen.getByText('This name already exists')).toBeTruthy();
+    expect(getBorderColor()).toBe(darkColors.status.error);
+    expect(getSaveButton()).toBeDisabled();
+
+    // Act
+    fireEvent.changeText(screen.getByLabelText('Name'), 'Push Up');
+
+    // Assert
+    expect(screen.queryByText('This name already exists')).toBeNull();
+    expect(getBorderColor()).toBe(darkColors.border);
+    expect(getSaveButton()).toBeEnabled();
+  });
+
+  it('should show confirmed muscles as badges and discard unconfirmed ones', async () => {
+    // Arrange
+    await renderScreen();
+
+    // Act & Assert
+    await press('button', 'Muscles (optional)');
+    await press('checkbox', 'Arms');
+    await press('button', 'Confirm (1)');
+    expect(screen.getByTestId('muscle-badges')).toHaveTextContent('Arms');
+
+    await press('button', 'Muscles (optional)');
+    expect(screen.getByRole('checkbox', { name: 'Arms', checked: true })).toBeTruthy();
+    await press('checkbox', 'Arms');
+    await press('button', 'Close');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getByTestId('muscle-badges')).toHaveTextContent('Arms');
+  });
+
+  it('should show the selected equipment in the form and in the reopened sheet', async () => {
+    // Arrange
+    await renderScreen();
+
+    // Act
+    await press('button', 'Equipment');
+    await press('radio', 'Bodyweight');
+
+    // Assert
+    expect(screen.getByText('Bodyweight')).toBeTruthy();
+    expect(screen.queryByText('Barbell')).toBeNull();
+
+    await press('button', 'Equipment');
+    expect(screen.getByRole('radio', { name: 'Bodyweight', checked: true })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Barbell', checked: false })).toBeTruthy();
+  });
+
+  it('should show the save error and keep the form', async () => {
+    // Arrange
+    jest.mocked(exercisesRepository.createWithMuscles).mockRejectedValue(new Error('db'));
+    await renderScreen();
+    await fillRequired('Rowing');
+
+    // Act
+    await press('button', 'Save exercise');
+
+    // Assert
+    expect(screen.getByText('Could not save exercise. Please try again.')).toBeTruthy();
+    expect(screen.getByLabelText('Name').props.value).toBe('Rowing');
+    expect(useNavigation().goBack).not.toHaveBeenCalled();
+  });
+
+  it('should show the load error, with saving and the sheets disabled', async () => {
+    // Arrange
+    jest.mocked(equipmentRepository.findAll).mockRejectedValue(new Error('db'));
+
+    // Act
+    await renderScreen();
+
+    // Assert
+    expect(screen.getByText('Could not load exercise options.')).toBeTruthy();
+    expect(getSaveButton()).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Equipment' })).toBeDisabled();
+  });
+
+  it('should go back from the header', async () => {
+    // Arrange
+    await renderScreen();
 
     // Act
     fireEvent.press(screen.getByLabelText('Back'));
 
     // Assert
-    expect(actions.goBack).toHaveBeenCalledTimes(1);
-  });
-
-  it('should call submit when Continue is pressed', () => {
-    // Arrange
-    mockHook();
-    render(<ExerciseCreateScreen />);
-
-    // Act
-    fireEvent.press(screen.getByText('Continue'));
-
-    // Assert
-    expect(actions.submit).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not submit when the step is invalid', () => {
-    // Arrange
-    mockHook({ canContinue: false });
-    render(<ExerciseCreateScreen />);
-
-    // Act
-    fireEvent.press(screen.getByText('Continue'));
-
-    // Assert
-    expect(actions.submit).not.toHaveBeenCalled();
-  });
-
-  it('should select a discipline on the discipline step', () => {
-    // Arrange
-    mockHook({ step: WIZARD_STEPS.DISCIPLINE });
-    render(<ExerciseCreateScreen />);
-
-    // Act
-    fireEvent.press(screen.getByText('Strength training'));
-
-    // Assert
-    expect(actions.selectDiscipline).toHaveBeenCalledWith(1);
-  });
-
-  it('should toggle a muscle group on the muscles step', () => {
-    // Arrange
-    mockHook({ step: WIZARD_STEPS.MUSCLES });
-    render(<ExerciseCreateScreen />);
-
-    // Act
-    fireEvent.press(screen.getAllByText('Arms')[0]);
-
-    // Assert
-    expect(actions.toggleMuscleGroup).toHaveBeenCalledWith(10);
-  });
-
-  it('should show the translated label for the bodyweight equipment', () => {
-    // Arrange
-    mockHook({ step: WIZARD_STEPS.EQUIPMENT });
-
-    // Act
-    render(<ExerciseCreateScreen />);
-
-    // Assert
-    expect(screen.getByText('Bodyweight')).toBeTruthy();
-  });
-
-  it('should show the save label and selected values on the review step', () => {
-    // Arrange
-    mockHook({
-      step: WIZARD_STEPS.REVIEW,
-      isLastStep: true,
-      draft: {
-        name: 'Cable Fly',
-        description: '',
-        disciplineId: 1,
-        equipmentId: 2,
-        muscleIds: [],
-        trackingMetricId: 4,
-      },
-      selectedDiscipline: { id: 1, name: 'Strength training' },
-      selectedEquipment: { id: 2, name: 'Barbell' },
-      selectedTrackingMetric: { id: 4, name: 'reps' },
-    });
-
-    // Act
-    render(<ExerciseCreateScreen />);
-
-    // Assert
-    expect(screen.getByText('Save exercise')).toBeTruthy();
-    expect(screen.getByText('Strength training')).toBeTruthy();
-    expect(screen.getByText('Reps')).toBeTruthy();
-  });
-
-  it('should show the error message', () => {
-    // Arrange
-    mockHook({ error: 'Could not save exercise. Please try again.' });
-
-    // Act
-    render(<ExerciseCreateScreen />);
-
-    // Assert
-    expect(screen.getByText('Could not save exercise. Please try again.')).toBeTruthy();
-  });
-
-  it('should match the snapshot', () => {
-    // Arrange
-    mockHook();
-
-    // Act
-    const { toJSON } = render(<ExerciseCreateScreen />);
-
-    // Assert
-    expect(toJSON()).toMatchSnapshot();
+    expect(useNavigation().goBack).toHaveBeenCalledTimes(1);
   });
 });

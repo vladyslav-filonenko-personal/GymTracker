@@ -11,7 +11,7 @@ jest.mock('drizzle-orm/op-sqlite/migrator', () => ({
 jest.mock('src/db/migrations/migrations', () => ({ default: {} }));
 
 jest.mock('@op-engineering/op-sqlite', () => ({
-  open: jest.fn(() => ({ execute: jest.fn(), close: jest.fn() })),
+  open: jest.fn(() => ({ execute: jest.fn(), close: jest.fn(), transaction: jest.fn() })),
 }));
 
 jest.mock('drizzle-orm/op-sqlite', () => ({
