@@ -4,10 +4,6 @@ import 'jest-extended';
 import 'react-native-gesture-handler/jestSetup';
 import 'react-native-reanimated/mock';
 
-jest.mock('drizzle-orm/op-sqlite/migrator', () => ({
-  useMigrations: jest.fn(() => ({ success: true, error: undefined })),
-}));
-
 jest.mock('src/db/migrations/migrations', () => ({ default: {} }));
 
 jest.mock('@op-engineering/op-sqlite', () => ({

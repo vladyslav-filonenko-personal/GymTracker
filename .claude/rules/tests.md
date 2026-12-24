@@ -8,7 +8,7 @@ paths:
 
 ## Stack
 - **Jest** (`jest.config.js`) + **@testing-library/react-native** + **jest-extended**
-- **`jest.setup.ts`** runs before every test file and globally mocks MMKV, Keychain, `@react-navigation/native`, biometrics, op-sqlite, drizzle's op-sqlite driver and migrator, safe-area-context, Reanimated and FlashList. Never re-mock those per file; add a global mock there only when most test files need it.
+- **`jest.setup.ts`** runs before every test file and globally mocks MMKV, Keychain, `@react-navigation/native`, biometrics, op-sqlite, drizzle's op-sqlite driver, safe-area-context, Reanimated and FlashList. Never re-mock those per file; add a global mock there only when most test files need it.
 
 ## What to Test
 - **Test:** anything with logic, conditions, side effects or behaviour — stores, hooks, components, screens, helpers, repositories, seeds
