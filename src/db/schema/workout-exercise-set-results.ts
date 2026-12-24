@@ -1,24 +1,27 @@
-import { integer, sqliteTable, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { integer, real, sqliteTable, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 import { workoutExercises } from './workout-exercises';
+import { workoutSessions } from './workout-sessions';
 
 export const workoutExerciseSetResults = sqliteTable(
   'workout_exercise_set_results',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     order: integer('order').notNull(),
-    iteration: integer('iteration').notNull(),
-    weight: integer('weight'),
+    weight: real('weight'), // kilograms, null = bodyweight
     trackedValue: integer('tracked_value'),
-    exerciseId: integer('exercise_id')
+    sessionId: integer('session_id')
+      .notNull()
+      .references(() => workoutSessions.id, { onDelete: 'cascade' }),
+    workoutExerciseId: integer('workout_exercise_id')
       .notNull()
       .references(() => workoutExercises.id, { onDelete: 'cascade' }),
   },
   table => [
-    uniqueIndex('exercise_set_order_iteration_unique').on(
-      table.exerciseId,
+    uniqueIndex('workout_exercise_set_results_session_exercise_order_unique').on(
+      table.sessionId,
+      table.workoutExerciseId,
       table.order,
-      table.iteration,
     ),
   ],
 );

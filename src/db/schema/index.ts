@@ -7,4 +7,5 @@ export * from './tracking-metrics';
 export * from './workouts';
 export * from './workout-exercises';
 export * from './workout-exercise-sets';
+export * from './workout-sessions';
 export * from './workout-exercise-set-results';
