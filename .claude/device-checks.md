@@ -30,6 +30,8 @@ The `developer` agent adds items. `/device-check` runs them. Pending items never
 - [ ] GT-13 (ios, android): select all muscles in the new exercise form → the badges wrap inside the row and the form scrolls below the header; check it in the dark and light themes and in Ukrainian
 - [ ] GT-13 (android): in the muscles sheet, change the selection and use the system back button or gesture → only the sheet closes, the form stays open and the change is discarded
 - [ ] GT-14 (ios, android): install the develop version, create a custom exercise, then install this branch over it without clearing data → the app opens without a database error, and Exercises shows the same sections, counts and the custom exercise (real SQLite migration)
-- [ ] GT-14 (ios, android): after the GT-14 Workouts list exists, start the app on a clean install, then restart it → Push Day, Pull Day and Leg Day are each shown once, both times
+- [ ] GT-14 (ios, android): start the app on a clean install, open Workouts, then restart it → both times Leg Day (4 exercises), Pull Day (5) and Push Day (5) are each shown once in this order, all "Not started yet" (real SQLite counts)
+- [ ] GT-14 (ios, android): in Workouts, scroll to both ends with a large system font size, so that the list is longer than the screen → rows pass behind the header and the tab bar, and the first and last items are fully visible at the ends
+- [ ] GT-14 (ios, android): open Workouts in the dark and light themes, with the device in English and Ukrainian → the text, the cards and both buttons are readable, and Ukrainian shows "4 вправи" and "5 вправ"
 
 ## Failed
