@@ -9,3 +9,8 @@ export const workouts = sqliteTable('workouts', {
 
 export type Workout = typeof workouts.$inferSelect;
 export type NewWorkout = typeof workouts.$inferInsert;
+
+export interface WorkoutWithDetails extends Workout {
+  exercisesCount: number;
+  lastStartedAt: number | null; // start of the newest session, finished or not; null = no sessions
+}

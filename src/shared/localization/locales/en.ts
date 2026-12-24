@@ -52,6 +52,30 @@ export const en: Translations = {
   workout: {
     title: 'Workouts',
     empty: 'No workouts yet',
+    listError: 'Could not load workouts. Please try again later.',
+    create: 'Add workout',
+    stats: 'Workout stats: {{name}}',
+    start: 'Start workout: {{name}}',
+    exercisesCount: {
+      one: '{{value}} exercise',
+      few: '{{value}} exercises',
+      many: '{{value}} exercises',
+    },
+    lastDone: {
+      notStarted: 'Not started yet',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      daysAgo: {
+        one: '{{value}} day ago',
+        few: '{{value}} days ago',
+        many: '{{value}} days ago',
+      },
+      weeksAgo: {
+        one: '{{value}} week ago',
+        few: '{{value}} weeks ago',
+        many: '{{value}} weeks ago',
+      },
+    },
   },
   database: {
     error: 'Could not prepare the database. Please restart the app.',
