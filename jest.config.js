@@ -43,6 +43,10 @@ const config = {
       ')/)',
   ],
 
+  // Other git worktrees of this repo: keeps their tests and modules out of the haste map.
+  // Anchored to <rootDir>, so that tests still run from inside a worktree.
+  modulePathIgnorePatterns: ['<rootDir>/.claude/worktrees/'],
+
   testMatch: ['**/__tests__/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[jt]s?(x)'],
 
   // Automatically reset/restore mocks between tests

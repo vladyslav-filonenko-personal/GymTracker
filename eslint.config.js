@@ -17,6 +17,7 @@ module.exports = [
     ignores: [
       '**/*.md',
       '.github/**',
+      '.claude/worktrees/**',
       'android/**',
       'ios/**',
       'vendor/**',

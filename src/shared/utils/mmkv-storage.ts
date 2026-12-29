@@ -7,6 +7,7 @@ export const MMKV_KEYS = {
   EQUIPMENT_SEEDED_V3: 'equipment_seeded_v3',
   MUSCLES_SEEDED_V2: 'muscles_seeded_v2',
   TRACKING_METRICS_SEEDED_V2: 'tracking_metrics_seeded_v2',
+  WORKOUTS_SEEDED: 'workouts_seeded',
 } as const;
 
 export const storage = new MMKV({ id: 'gymtracker' });

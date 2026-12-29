@@ -11,3 +11,6 @@ src/db/migrations/
 
 # AC
 .github/AC
+
+# Other git worktrees of this repo
+.claude/worktrees/

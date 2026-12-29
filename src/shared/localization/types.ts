@@ -1,3 +1,11 @@
+// The plural forms of Ukrainian. English uses the same text for `few` and `many`.
+// A type alias on purpose: i18next does not find the keys inside a named interface.
+type PluralForms = {
+  one: string;
+  few: string;
+  many: string;
+};
+
 export interface Translations {
   auth: {
     appName: string;
@@ -54,6 +62,18 @@ export interface Translations {
   workout: {
     title: string;
     empty: string;
+    listError: string;
+    create: string;
+    stats: string;
+    start: string;
+    exercisesCount: PluralForms;
+    lastDone: {
+      notStarted: string;
+      today: string;
+      yesterday: string;
+      daysAgo: PluralForms;
+      weeksAgo: PluralForms;
+    };
   };
   database: {
     error: string;
