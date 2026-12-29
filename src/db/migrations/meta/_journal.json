@@ -5,29 +5,15 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1786490508465,
-      "tag": "0000_omniscient_gideon",
+      "when": 1798558134339,
+      "tag": "0000_initial_schema",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "6",
-      "when": 1789219489968,
-      "tag": "0001_giant_scarlet_witch",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1789254904698,
-      "tag": "0002_wild_starfox",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1798128213871,
-      "tag": "0003_brainy_spencer_smythe",
+      "when": 1798558135583,
+      "tag": "0001_seed_data",
       "breakpoints": true
     }
   ]
