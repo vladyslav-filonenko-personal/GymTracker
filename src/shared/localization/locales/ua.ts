@@ -52,6 +52,30 @@ export const ua: Translations = {
   workout: {
     title: 'Тренування',
     empty: 'Ще немає тренувань',
+    listError: 'Не вдалося завантажити тренування. Спробуйте пізніше.',
+    create: 'Додати тренування',
+    stats: 'Статистика тренування: {{name}}',
+    start: 'Почати тренування: {{name}}',
+    exercisesCount: {
+      one: '{{value}} вправа',
+      few: '{{value}} вправи',
+      many: '{{value}} вправ',
+    },
+    lastDone: {
+      notStarted: 'Ще не розпочато',
+      today: 'Сьогодні',
+      yesterday: 'Вчора',
+      daysAgo: {
+        one: '{{value}} день тому',
+        few: '{{value}} дні тому',
+        many: '{{value}} днів тому',
+      },
+      weeksAgo: {
+        one: '{{value}} тиждень тому',
+        few: '{{value}} тижні тому',
+        many: '{{value}} тижнів тому',
+      },
+    },
   },
   database: {
     error: 'Не вдалося підготувати базу даних. Перезапустіть застосунок.',

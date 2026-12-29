@@ -7,6 +7,7 @@ import {
   seedExercises,
   seedMuscles,
   seedTrackingMetrics,
+  seedWorkouts,
 } from '../seeds';
 
 jest.mock('../seeds', () => ({
@@ -15,6 +16,7 @@ jest.mock('../seeds', () => ({
   seedMuscles: jest.fn(),
   seedTrackingMetrics: jest.fn(),
   seedExercises: jest.fn(),
+  seedWorkouts: jest.fn(),
 }));
 
 // Read before the mocks are cleared: the module opens the database once, on import.
@@ -25,21 +27,40 @@ describe('initializeDatabase', () => {
     jest.clearAllMocks();
   });
 
-  it('should run seeds in dependency order, lookup tables before exercises', async () => {
+  it('should turn foreign keys on, then run the seeds in dependency order', async () => {
     // Arrange
     const order: string[] = [];
 
+    client.execute.mockImplementation(async (query: string) => order.push(query));
     (seedDisciplines as jest.Mock).mockImplementation(async () => order.push('disciplines'));
     (seedEquipment as jest.Mock).mockImplementation(async () => order.push('equipment'));
     (seedMuscles as jest.Mock).mockImplementation(async () => order.push('muscles'));
     (seedTrackingMetrics as jest.Mock).mockImplementation(async () => order.push('metrics'));
     (seedExercises as jest.Mock).mockImplementation(async () => order.push('exercises'));
+    (seedWorkouts as jest.Mock).mockImplementation(async () => order.push('workouts'));
 
     // Act
     await initializeDatabase();
 
     // Assert
-    expect(order).toEqual(['disciplines', 'equipment', 'muscles', 'metrics', 'exercises']);
+    expect(order).toEqual([
+      'PRAGMA foreign_keys = ON',
+      'disciplines',
+      'equipment',
+      'muscles',
+      'metrics',
+      'exercises',
+      'workouts',
+    ]);
+  });
+
+  it('should not seed when foreign keys cannot be turned on', async () => {
+    // Arrange
+    client.execute.mockRejectedValueOnce(new Error('pragma failed'));
+
+    // Act & Assert
+    await expect(initializeDatabase()).rejects.toThrow('pragma failed');
+    expect(seedDisciplines).not.toHaveBeenCalled();
   });
 
   it('should propagate a seed failure', async () => {
