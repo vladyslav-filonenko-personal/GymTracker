@@ -1,23 +1,21 @@
 import { renderHook, waitFor } from '@testing-library/react-native';
 
-import { initializeDatabase, migrations, runMigrations } from 'src/db';
+import { migrations, runMigrations } from 'src/db';
 
 import { useDatabaseSetup } from '../hooks';
 
 jest.mock('src/db', () => ({
   migrations: {},
   runMigrations: jest.fn(),
-  initializeDatabase: jest.fn(),
 }));
 
 describe('useDatabaseSetup', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (runMigrations as jest.Mock).mockResolvedValue(undefined);
-    (initializeDatabase as jest.Mock).mockResolvedValue(undefined);
   });
 
-  it('should not be ready and not seed while migrations are pending', () => {
+  it('should not be ready while migrations are pending', () => {
     // Arrange
     (runMigrations as jest.Mock).mockReturnValue(new Promise(() => {}));
 
@@ -27,21 +25,20 @@ describe('useDatabaseSetup', () => {
     // Assert
     expect(runMigrations).toHaveBeenCalledWith(migrations);
     expect(result.current.isReady).toBe(false);
-    expect(initializeDatabase).not.toHaveBeenCalled();
   });
 
-  it('should become ready only after seeding completes', async () => {
+  it('should become ready only after the migrations complete', async () => {
     // Arrange & Act
     const { result } = renderHook(() => useDatabaseSetup());
 
     // Assert
     expect(result.current.isReady).toBe(false);
     await waitFor(() => expect(result.current.isReady).toBe(true));
-    expect(initializeDatabase).toHaveBeenCalledTimes(1);
+    expect(runMigrations).toHaveBeenCalledTimes(1);
     expect(result.current.error).toBeNull();
   });
 
-  it('should expose a migration error and not seed', async () => {
+  it('should expose a migration error and stay not ready', async () => {
     // Arrange
     const error = new Error('migration failed');
 
@@ -53,24 +50,11 @@ describe('useDatabaseSetup', () => {
     // Assert
     await waitFor(() => expect(result.current.error).toBe(error));
     expect(result.current.isReady).toBe(false);
-    expect(initializeDatabase).not.toHaveBeenCalled();
   });
 
-  it('should expose a seeding error and stay not ready', async () => {
+  it('should wrap a non-Error failure in an Error', async () => {
     // Arrange
-    (initializeDatabase as jest.Mock).mockRejectedValue(new Error('seed failed'));
-
-    // Act
-    const { result } = renderHook(() => useDatabaseSetup());
-
-    // Assert
-    await waitFor(() => expect(result.current.error?.message).toBe('seed failed'));
-    expect(result.current.isReady).toBe(false);
-  });
-
-  it('should wrap a non-Error seeding failure in an Error', async () => {
-    // Arrange
-    (initializeDatabase as jest.Mock).mockRejectedValue('boom');
+    (runMigrations as jest.Mock).mockRejectedValue('boom');
 
     // Act
     const { result } = renderHook(() => useDatabaseSetup());

@@ -11,7 +11,7 @@ paths:
 - **`jest.setup.ts`** runs before every test file and globally mocks MMKV, Keychain, `@react-navigation/native`, biometrics, op-sqlite, drizzle's op-sqlite driver, safe-area-context, Reanimated and FlashList. Never re-mock those per file; add a global mock there only when most test files need it.
 
 ## What to Test
-- **Test:** anything with logic, conditions, side effects or behaviour — stores, hooks, components, screens, helpers, repositories, seeds
+- **Test:** anything with logic, conditions, side effects or behaviour — stores, hooks, components, screens, helpers, repositories, migrations (`src/db/__tests__/migrate.test.ts` runs them on in-memory SQLite)
 - **Don't test:** static data files with no logic (`constants.ts`, `tokens.ts`, `colors.ts`)
 
 ## Location

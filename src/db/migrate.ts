@@ -46,10 +46,10 @@ const applyMigration = async (entry: JournalEntry, query: string | undefined): P
 
 // Not drizzle's `useMigrations`: it uses `db.transaction`, which commits after the first statement (see
 // `runInTransaction`). Here a migration and its record are saved together or not at all, so an interrupted
-// or failed migration runs again at the next start.
+// or failed migration runs again at the next start. The seed data is a migration too.
 export const runMigrations = async ({ journal, migrations }: MigrationConfig): Promise<void> => {
-  // SQLite ignores this pragma inside a transaction, so the ones in the migration files have no effect.
-  // With foreign keys on, a migration that recreates a table could cascade-delete child rows.
+  // With foreign keys on, a migration that recreates a table could cascade-delete child rows. The pragma is
+  // set here because SQLite ignores it inside a transaction, so in a migration file it has no effect.
   await db.run(sql`PRAGMA foreign_keys = OFF`);
   await createMigrationsTable();
 
@@ -60,4 +60,6 @@ export const runMigrations = async ({ journal, migrations }: MigrationConfig): P
       await applyMigration(entry, migrations[`m${String(entry.idx).padStart(4, '0')}`]);
     });
   }
+
+  await db.run(sql`PRAGMA foreign_keys = ON`);
 };

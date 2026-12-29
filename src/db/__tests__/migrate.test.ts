@@ -5,7 +5,6 @@ import journal from '../migrations/meta/_journal.json';
 
 // The real drizzle driver on a real in-memory SQLite: a mocked `db` cannot show whether a rollback works.
 jest.mock('drizzle-orm/op-sqlite', () => jest.requireActual('drizzle-orm/op-sqlite'));
-jest.mock('../seeds', () => ({}));
 
 type Params = (string | number | null)[];
 
@@ -46,8 +45,8 @@ const buildConfig = (...queries: string[]) => ({
   migrations: Object.fromEntries(queries.map((query, idx) => [`m000${idx}`, query])),
 });
 
-const realConfig = (count = journal.entries.length) => {
-  const entries = journal.entries.slice(0, count);
+const realConfig = () => {
+  const { entries } = journal;
 
   return {
     journal: { entries },
@@ -191,7 +190,6 @@ describe('runMigrations', () => {
       ALTER TABLE new_parent RENAME TO parent;`;
 
     await runMigrations(buildConfig(parent));
-    sqlite.exec('PRAGMA foreign_keys = ON');
 
     // Act
     await runMigrations(buildConfig(parent, recreate));
@@ -201,47 +199,56 @@ describe('runMigrations', () => {
     expect(select('PRAGMA foreign_key_check')).toEqual([]);
   });
 
+  it('should turn foreign keys on after the migrations', async () => {
+    // Arrange & Act
+    await runMigrations(buildConfig(FIRST));
+
+    // Assert
+    expect(select('PRAGMA foreign_keys')).toEqual([{ foreign_keys: 1 }]);
+  });
+
   describe('with the migrations of the app', () => {
-    it('should upgrade an install made by the drizzle migrator without losing data', async () => {
-      // Arrange
-      const [first] = realConfig(1).journal.entries;
+    beforeEach(() => runMigrations(realConfig()));
 
-      sqlite.exec(realConfig(1).migrations.m0000);
-      sqlite.exec(`CREATE TABLE __drizzle_migrations (
-        id SERIAL PRIMARY KEY, hash text NOT NULL, created_at numeric);
-        INSERT INTO __drizzle_migrations (hash, created_at) VALUES ('', ${first.when});
-        INSERT INTO exercises VALUES (5, 'My press', 'Gym', 'Barbell', '["CHEST"]', NULL, 1, 2);`);
-
-      // Act
-      await runMigrations(realConfig());
-
+    it('should create the seed data on a clean install', () => {
       // Assert
-      expect(records().map(({ created_at }) => created_at)).toEqual(
-        journal.entries.map(({ when }) => when),
+      const counts = ['disciplines', 'equipment', 'muscles', 'tracking_metrics', 'exercises'].map(
+        table => select(`SELECT count(*) AS total FROM ${table}`)[0].total,
       );
+
+      expect(counts).toEqual([5, 28, 30, 3, 31]);
       expect(
-        select(`SELECT e.id, e.name, d.name AS discipline, q.name AS equipment, m.name AS muscle
-          FROM exercises e
-          JOIN disciplines d ON d.id = e.discipline_id
-          JOIN equipment q ON q.id = e.equipment_id
-          JOIN exercise_muscles em ON em.exercise_id = e.id
-          JOIN muscles m ON m.id = em.muscle_id`),
+        select(`SELECT w.name, count(DISTINCT we.id) AS exercises, count(s.id) AS sets
+          FROM workouts w
+          JOIN workout_exercises we ON we.workout_id = w.id
+          LEFT JOIN workout_exercise_sets s ON s.workout_exercise_id = we.id
+          GROUP BY w.id`),
       ).toEqual([
-        { id: 5, name: 'My press', discipline: 'Gym', equipment: 'Barbell', muscle: 'Chest' },
+        { name: 'Push Day', exercises: 5, sets: 15 },
+        { name: 'Pull Day', exercises: 5, sets: 15 },
+        { name: 'Leg Day', exercises: 4, sets: 12 },
       ]);
+    });
+
+    it('should leave no seeded exercise without muscles and no broken reference', () => {
+      // Assert
+      expect(
+        select(
+          'SELECT name FROM exercises WHERE id NOT IN (SELECT exercise_id FROM exercise_muscles)',
+        ),
+      ).toEqual([]);
       expect(select('PRAGMA foreign_key_check')).toEqual([]);
     });
 
-    it('should not change an up-to-date install', async () => {
+    it('should not bring back seed data that the user deleted', async () => {
       // Arrange
-      await runMigrations(realConfig());
-      const schema = select('SELECT name, sql FROM sqlite_master');
+      sqlite.exec("DELETE FROM exercises WHERE name = 'Plank'");
 
       // Act
       await runMigrations(realConfig());
 
       // Assert
-      expect(select('SELECT name, sql FROM sqlite_master')).toEqual(schema);
+      expect(select("SELECT id FROM exercises WHERE name = 'Plank'")).toEqual([]);
       expect(records()).toHaveLength(journal.entries.length);
     });
   });

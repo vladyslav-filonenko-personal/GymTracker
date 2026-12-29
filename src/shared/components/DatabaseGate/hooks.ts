@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { initializeDatabase, migrations, runMigrations } from 'src/db';
+import { migrations, runMigrations } from 'src/db';
 
 interface DatabaseSetupState {
   isReady: boolean;
@@ -13,7 +13,6 @@ export const useDatabaseSetup = (): DatabaseSetupState => {
 
   useEffect(() => {
     runMigrations(migrations)
-      .then(initializeDatabase)
       .then(() => setIsReady(true))
       .catch((e: unknown) => setError(e instanceof Error ? e : new Error(String(e))));
   }, []);
